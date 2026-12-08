@@ -11,31 +11,44 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, Helvetica, Arial, sans-serif; }
 body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: hidden; display: flex; justify-content: center; align-items: center; }
 #dashboard { position: relative; width: 100%; height: 100%; max-width: 1024px; max-height: 768px; background: url('camper.png') center/contain no-repeat; }
-.card { position: absolute; background: rgba(15, 25, 40, 0.88); border: 1px solid rgba(77, 171, 247, 0.5); border-radius: 12px; padding: 10px 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.6); min-width: 165px; }
-.card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #74c0fc; margin-bottom: 4px; font-weight: bold; }
-.big-val { font-size: 24px; font-weight: bold; color: #fff; }
-.sub-val { font-size: 13px; color: #ced4da; margin-top: 2px; }
+.card { position: absolute; background: rgba(15, 25, 40, 0.88); border: 1px solid rgba(77, 171, 247, 0.5); border-radius: 12px; padding: 9px 13px; box-shadow: 0 4px 15px rgba(0,0,0,0.6); min-width: 170px; }
+.card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #74c0fc; margin-bottom: 3px; font-weight: bold; }
+.big-val { font-size: 23px; font-weight: bold; color: #fff; }
+.sub-val { font-size: 12px; color: #ced4da; margin-top: 2px; }
 .green { color: #51cf66; }
 .yellow { color: #fcc419; }
 .red { color: #ff6b6b; }
-#card-solar { top: 6%; left: 6%; }
-#card-battery { top: 34%; right: 6%; min-width: 195px; }
-#card-status { bottom: 6%; left: 6%; }
-#btn-refresh { position: absolute; bottom: 6%; right: 6%; background: #228be6; color: #fff; border: none; border-radius: 10px; padding: 12px 16px; font-size: 14px; font-weight: bold; }
+#card-solar { top: 5%; left: 5%; }
+#card-solar2 { top: 24%; left: 5%; }
+#card-battery { top: 20%; right: 5%; min-width: 195px; }
+#card-battery12 { top: 43%; right: 5%; min-width: 195px; border-color: rgba(81, 207, 102, 0.55); }
+#card-status { bottom: 5%; left: 5%; }
+#btn-refresh { position: absolute; bottom: 5%; right: 5%; background: #228be6; color: #fff; border: none; border-radius: 10px; padding: 12px 16px; font-size: 14px; font-weight: bold; }
 </style>
 </head>
 <body>
 <div id="dashboard">
   <div class="card" id="card-solar">
-    <div class="card-title">Solare 505W (MPPT)</div>
+    <div class="card-title">Solare 505W (100/30)</div>
     <div class="big-val yellow" id="solar-w">-- W</div>
     <div class="sub-val" id="solar-state">In attesa dati...</div>
+  </div>
+  <div class="card" id="card-solar2">
+    <div class="card-title">Solare 2 (100/20)</div>
+    <div class="big-val yellow" id="solar2-w">-- W</div>
+    <div class="sub-val" id="solar2-state">In attesa dati...</div>
   </div>
   <div class="card" id="card-battery">
     <div class="card-title">Batteria 24V 200Ah</div>
     <div class="big-val green" id="batt-soc">-- %</div>
     <div class="sub-val" id="batt-v">--.- V | --.- A</div>
     <div class="sub-val" id="batt-w">Potenza: -- W</div>
+  </div>
+  <div class="card" id="card-battery12">
+    <div class="card-title">Batteria 12V 95Ah</div>
+    <div class="big-val green" id="batt12-soc">-- %</div>
+    <div class="sub-val" id="batt12-v">--.- V | --.- A</div>
+    <div class="sub-val" id="batt12-w">Potenza: -- W</div>
   </div>
   <div class="card" id="card-status">
     <div class="card-title">Victron GlobalLink</div>
@@ -44,11 +57,14 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
   <button id="btn-refresh" onclick="fetchVRM()">Aggiorna</button>
 </div>
 <script>
-function findValue(records, codes) {
+function findValue(records, codes, instanceId) {
   if (!records) return null;
   for (var key in records) {
     if (records.hasOwnProperty(key)) {
       var item = records[key];
+      if (instanceId !== undefined && item.instance !== undefined && parseInt(item.instance, 10) !== instanceId) {
+        continue;
+      }
       for (var i = 0; i < codes.length; i++) {
         if (item.code === codes[i] && item.rawValue !== undefined) return parseFloat(item.rawValue);
       }
@@ -56,6 +72,22 @@ function findValue(records, codes) {
   }
   return null;
 }
+
+function updateBatteryCard(soc, volt, curr, socId, vId, wId) {
+  if (soc !== null) {
+    var socEl = document.getElementById(socId);
+    socEl.innerHTML = soc.toFixed(1) + ' %';
+    socEl.className = 'big-val ' + (soc > 40 ? 'green' : (soc > 20 ? 'yellow' : 'red'));
+  }
+  if (volt !== null && curr !== null) {
+    document.getElementById(vId).innerHTML = volt.toFixed(2) + ' V | ' + (curr >= 0 ? '+' : '') + curr.toFixed(1) + ' A';
+    var wattBatt = volt * curr;
+    document.getElementById(wId).innerHTML = 'Potenza: ' + (wattBatt >= 0 ? '+' : '') + wattBatt.toFixed(0) + ' W';
+  } else if (volt !== null) {
+    document.getElementById(vId).innerHTML = volt.toFixed(2) + ' V';
+  }
+}
+
 function fetchVRM() {
   document.getElementById('last-update').innerHTML = 'Aggiornamento...';
   var xhr = new XMLHttpRequest();
@@ -66,26 +98,33 @@ function fetchVRM() {
         try {
           var data = JSON.parse(xhr.responseText);
           var recs = data.records;
-          var soc = findValue(recs, ['bs', 'SOC']);
-          var volt = findValue(recs, ['bv', 'V']);
-          var curr = findValue(recs, ['bc', 'I']);
-          var solarW = findValue(recs, ['P', 'ScW', 'pvy']);
-          if (soc !== null) {
-            var socEl = document.getElementById('batt-soc');
-            socEl.innerHTML = soc.toFixed(1) + ' %';
-            socEl.className = 'big-val ' + (soc > 40 ? 'green' : (soc > 20 ? 'yellow' : 'red'));
-          }
-          if (volt !== null && curr !== null) {
-            document.getElementById('batt-v').innerHTML = volt.toFixed(2) + ' V | ' + (curr >= 0 ? '+' : '') + curr.toFixed(1) + ' A';
-            var wattBatt = volt * curr;
-            document.getElementById('batt-w').innerHTML = 'Potenza: ' + (wattBatt >= 0 ? '+' : '') + wattBatt.toFixed(0) + ' W';
-          } else if (volt !== null) {
-            document.getElementById('batt-v').innerHTML = volt.toFixed(2) + ' V';
-          }
+
+          // Batteria principale 24V 200Ah (istanza 100)
+          var soc24 = findValue(recs, ['bs', 'SOC'], 100);
+          var volt24 = findValue(recs, ['bv', 'V'], 100);
+          var curr24 = findValue(recs, ['bc', 'I'], 100);
+          updateBatteryCard(soc24, volt24, curr24, 'batt-soc', 'batt-v', 'batt-w');
+
+          // Batteria servizi 12V 95Ah (istanza 103)
+          var soc12 = findValue(recs, ['bs', 'SOC'], 103);
+          var volt12 = findValue(recs, ['bv', 'V'], 103);
+          var curr12 = findValue(recs, ['bc', 'I'], 103);
+          updateBatteryCard(soc12, volt12, curr12, 'batt12-soc', 'batt12-v', 'batt12-w');
+
+          // Solare 1: MPPT 100/30 (istanza 101)
+          var solarW = findValue(recs, ['P', 'ScW', 'pvy'], 101);
           if (solarW !== null) {
             document.getElementById('solar-w').innerHTML = solarW.toFixed(0) + ' W';
             document.getElementById('solar-state').innerHTML = solarW > 5 ? 'In ricarica solare' : 'Standby / Notte';
           }
+
+          // Solare 2: MPPT 100/20 (istanza 102)
+          var solar2W = findValue(recs, ['P', 'ScW', 'pvy'], 102);
+          if (solar2W !== null) {
+            document.getElementById('solar2-w').innerHTML = solar2W.toFixed(0) + ' W';
+            document.getElementById('solar2-state').innerHTML = solar2W > 5 ? 'In ricarica solare' : 'Standby / Notte';
+          }
+
           var now = new Date();
           document.getElementById('last-update').innerHTML = 'Aggiornato alle ' + ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2);
         } catch (e) { document.getElementById('last-update').innerHTML = 'Errore lettura dati'; }
