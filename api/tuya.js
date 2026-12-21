@@ -109,7 +109,7 @@ module.exports = async function (req, res) {
     const statusPath = '/v1.0/iot-03/devices/' + encodeURIComponent(deviceId) + '/status';
     const status = await tuyaRequest('GET', statusPath, null, token);
     const code = codes[deviceName] || 'switch_1';
-    const item = (status.result || []).find((entry) => entry.code === code) || (status.result || []).find((entry) => /^switch(_\\d+)?$/.test(entry.code));
+    const item = (status.result || []).find((entry) => entry.code === code) || (status.result || []).find((entry) => /^switch(_\d+)?$/.test(entry.code));
     return res.status(200).json({ device: deviceName, on: item ? item.value === true || item.value === 'true' : null, status: status.result });
   } catch (error) {
     return res.status(502).json({ error: error.message || 'Errore Tuya' });
