@@ -24,20 +24,28 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
 #card-battery12 { top: 43%; right: 5%; min-width: 195px; border-color: rgba(81, 207, 102, 0.55); }
 #card-status { bottom: 5%; left: 5%; }
 
-#card-plugs { position:absolute; left:5%; right:5%; bottom:14%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+#card-plugs { position:static; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:18px; }
 .plug-card { background:rgba(15,25,40,.94); border:1px solid rgba(77,171,247,.45); border-radius:10px; padding:8px 10px; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .plug-name { color:#e7f5ff; font-size:12px; font-weight:700; }
 .plug-state { color:#adb5bd; font-size:10px; margin-top:3px; }
 .plug-toggle { border:0; border-radius:8px; padding:8px 10px; min-width:58px; color:#fff; font-size:11px; font-weight:700; background:#495057; }
 .plug-toggle.on { background:#2f9e44; }
 .plug-toggle:disabled { opacity:.45; }
-#plug-note { position:absolute; left:5%; bottom:9%; color:#ced4da; font-size:10px; max-width:75%; }
+#plug-note { color:#ced4da; font-size:11px; margin-top:14px; }
+#plugs-panel { display:none; position:absolute; inset:0; z-index:20; padding:22px; background:rgba(8,18,31,.97); overflow-y:auto; }
+#plugs-panel.open { display:block; }
+#plugs-panel h2 { color:#74c0fc; font-size:20px; margin:4px 0 6px; }
+#plugs-panel .panel-subtitle { color:#ced4da; font-size:12px; margin-bottom:16px; }
+#btn-plugs, #btn-close-plugs { background:#228be6; color:#fff; border:0; border-radius:10px; padding:11px 14px; font-size:13px; font-weight:bold; }
+#btn-close-plugs { background:#495057; margin-bottom:14px; }
+#btn-plugs { position:absolute; bottom:5%; right:5%; }
+#btn-refresh { right:auto; left:5%; }
 @media (max-width:600px) {
-  #card-plugs { grid-template-columns:repeat(2,minmax(0,1fr)); bottom:13%; gap:5px; }
-  .plug-card { padding:6px; }
-  .plug-name { font-size:10px; }
-  .plug-toggle { min-width:48px; padding:7px 6px; }
-  #plug-note { bottom:8%; font-size:9px; }
+  #card-plugs { grid-template-columns:1fr; gap:8px; }
+  #plugs-panel { padding:16px; }
+  .plug-card { padding:9px 10px; }
+  .plug-name { font-size:12px; }
+  .plug-toggle { min-width:58px; padding:8px 10px; }
 }
 
 #btn-refresh { position: absolute; bottom: 5%; right: 5%; background: #228be6; color: #fff; border: none; border-radius: 10px; padding: 12px 16px; font-size: 14px; font-weight: bold; }
@@ -72,6 +80,11 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
     <div class="sub-val" id="last-update">Connessione a VRM...</div>
   </div>
 
+  <button id="btn-plugs" onclick="openPlugs()">Prese LSC</button>
+  <div id="plugs-panel">
+    <button id="btn-close-plugs" onclick="closePlugs()">← Torna alla plancia</button>
+    <h2>Comandi prese LSC</h2>
+    <div class="panel-subtitle">Controllo delle sei prese del camper</div>
   <div id="card-plugs">
     <div class="plug-card"><div><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Da configurare</div></div><button class="plug-toggle" id="btn-boiler" disabled onclick="togglePlug('boiler')">--</button></div>
     <div class="plug-card"><div><div class="plug-name">Victron 24/12</div><div class="plug-state" id="state-victron2412">Da configurare</div></div><button class="plug-toggle" id="btn-victron2412" disabled onclick="togglePlug('victron2412')">--</button></div>
@@ -80,11 +93,15 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
     <div class="plug-card"><div><div class="plug-name">Fossibot charger</div><div class="plug-state" id="state-fossibot">Da configurare</div></div><button class="plug-toggle" id="btn-fossibot" disabled onclick="togglePlug('fossibot')">--</button></div>
     <div class="plug-card"><div><div class="plug-name">Frigorifero</div><div class="plug-state" id="state-fridge">Da configurare</div></div><button class="plug-toggle" id="btn-fridge" disabled onclick="togglePlug('fridge')">--</button></div>
   </div>
-  <div id="plug-note">Comandi LSC: in attesa di configurazione Tuya.</div>
+  <div id="plug-note">Collegamento LSC: in attesa di configurazione.</div>
+  </div>
 
   <button id="btn-refresh" onclick="fetchVRM()">Aggiorna</button>
 </div>
 <script>
+function openPlugs() { document.getElementById('plugs-panel').classList.add('open'); loadPlugs(); }
+function closePlugs() { document.getElementById('plugs-panel').classList.remove('open'); }
+
 function findValue(records, codes, instanceId) {
   if (!records) return null;
   for (var key in records) {
