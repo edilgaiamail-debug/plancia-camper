@@ -23,6 +23,23 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
 #card-battery { top: 20%; right: 5%; min-width: 195px; }
 #card-battery12 { top: 43%; right: 5%; min-width: 195px; border-color: rgba(81, 207, 102, 0.55); }
 #card-status { bottom: 5%; left: 5%; }
+
+#card-plugs { position:absolute; left:5%; right:5%; bottom:14%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.plug-card { background:rgba(15,25,40,.94); border:1px solid rgba(77,171,247,.45); border-radius:10px; padding:8px 10px; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.plug-name { color:#e7f5ff; font-size:12px; font-weight:700; }
+.plug-state { color:#adb5bd; font-size:10px; margin-top:3px; }
+.plug-toggle { border:0; border-radius:8px; padding:8px 10px; min-width:58px; color:#fff; font-size:11px; font-weight:700; background:#495057; }
+.plug-toggle.on { background:#2f9e44; }
+.plug-toggle:disabled { opacity:.45; }
+#plug-note { position:absolute; left:5%; bottom:9%; color:#ced4da; font-size:10px; max-width:75%; }
+@media (max-width:600px) {
+  #card-plugs { grid-template-columns:repeat(2,minmax(0,1fr)); bottom:13%; gap:5px; }
+  .plug-card { padding:6px; }
+  .plug-name { font-size:10px; }
+  .plug-toggle { min-width:48px; padding:7px 6px; }
+  #plug-note { bottom:8%; font-size:9px; }
+}
+
 #btn-refresh { position: absolute; bottom: 5%; right: 5%; background: #228be6; color: #fff; border: none; border-radius: 10px; padding: 12px 16px; font-size: 14px; font-weight: bold; }
 </style>
 </head>
@@ -54,6 +71,17 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
     <div class="card-title">Victron GlobalLink</div>
     <div class="sub-val" id="last-update">Connessione a VRM...</div>
   </div>
+
+  <div id="card-plugs">
+    <div class="plug-card"><div><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Da configurare</div></div><button class="plug-toggle" id="btn-boiler" disabled onclick="togglePlug('boiler')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">Victron 24/12</div><div class="plug-state" id="state-victron2412">Da configurare</div></div><button class="plug-toggle" id="btn-victron2412" disabled onclick="togglePlug('victron2412')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">Victron 12/10</div><div class="plug-state" id="state-victron1210">Da configurare</div></div><button class="plug-toggle" id="btn-victron1210" disabled onclick="togglePlug('victron1210')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">220</div><div class="plug-state" id="state-mains220">Da configurare</div></div><button class="plug-toggle" id="btn-mains220" disabled onclick="togglePlug('mains220')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">Fossibot charger</div><div class="plug-state" id="state-fossibot">Da configurare</div></div><button class="plug-toggle" id="btn-fossibot" disabled onclick="togglePlug('fossibot')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">Frigorifero</div><div class="plug-state" id="state-fridge">Da configurare</div></div><button class="plug-toggle" id="btn-fridge" disabled onclick="togglePlug('fridge')">--</button></div>
+  </div>
+  <div id="plug-note">Comandi LSC: in attesa di configurazione Tuya.</div>
+
   <button id="btn-refresh" onclick="fetchVRM()">Aggiorna</button>
 </div>
 <script>
@@ -133,9 +161,67 @@ function fetchVRM() {
   };
   xhr.send();
 }
+
+var plugNames = ['boiler','victron2412','victron1210','mains220','fossibot','fridge'];
+function setPlug(name, on) {
+  var btn = document.getElementById('btn-' + name);
+  btn.disabled = false;
+  btn.textContent = on ? 'ON' : 'OFF';
+  btn.className = 'plug-toggle' + (on ? ' on' : '');
+  document.getElementById('state-' + name).textContent = on ? 'Accesa' : 'Spenta';
+  btn.dataset.on = on ? 'true' : 'false';
+}
+function loadPlugs() {
+  plugNames.forEach(function(name) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/tuya?device=' + encodeURIComponent(name), true);
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status === 200) {
+        try {
+          var data = JSON.parse(xhr.responseText);
+          if (typeof data.on === 'boolean') setPlug(name, data.on);
+          else document.getElementById('state-' + name).textContent = 'Stato non disponibile';
+        } catch(e) { document.getElementById('state-' + name).textContent = 'Errore lettura'; }
+      } else {
+        var msg = 'Da configurare';
+        try { msg = JSON.parse(xhr.responseText).error || msg; } catch(e) {}
+        document.getElementById('state-' + name).textContent = msg;
+      }
+    };
+    xhr.send();
+  });
+}
+function togglePlug(name) {
+  var btn = document.getElementById('btn-' + name);
+  var next = btn.dataset.on !== 'true';
+  btn.disabled = true;
+  btn.textContent = '...';
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/tuya', true);
+  xhr.setRequestHeader('Content-Type', 'application/json');
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+    if (xhr.status === 200) {
+      try {
+        var data = JSON.parse(xhr.responseText);
+        if (typeof data.on === 'boolean') setPlug(name, data.on);
+        else { btn.disabled = false; btn.textContent = '??'; }
+      } catch(e) { btn.disabled = false; btn.textContent = '??'; }
+    } else {
+      btn.disabled = false;
+      btn.textContent = btn.dataset.on === 'true' ? 'ON' : 'OFF';
+      document.getElementById('state-' + name).textContent = 'Comando non riuscito';
+    }
+  };
+  xhr.send(JSON.stringify({device:name,on:next}));
+}
+
 window.onload = function() {
   fetchVRM();
+  loadPlugs();
   setInterval(fetchVRM, 30000);
+  setInterval(loadPlugs, 30000);
 };
 </script>
 </body>
