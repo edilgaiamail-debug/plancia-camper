@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plancia Adria">
+<title>Plancia Camper Adria</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Helvetica,Arial,sans-serif}
+body{background:#101926;color:#fff;min-height:100vh;padding:14px}
+#dashboard{width:100%;max-width:1024px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 14px}
+.brand{font-size:22px;font-weight:850;letter-spacing:1px}
+.brand span{color:#74c0fc}
+.subtitle{font-size:11px;color:#adb5bd;margin-top:3px}
+.section-title{font-size:11px;font-weight:800;letter-spacing:1.2px;color:#74c0fc;margin:7px 2px 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{position:relative;min-width:0;background:rgba(15,25,40,.92);border:1px solid rgba(116,192,252,.38);border-radius:13px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.32)}
+.card-title{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#74c0fc;font-weight:800;margin-bottom:5px}
+.big-val{font-size:25px;font-weight:800;color:#fff}
+.sub-val{font-size:11px;color:#ced4da;margin-top:4px}
+.green{color:#51cf66}.yellow{color:#fcc419}.red{color:#ff6b6b}
+.solar-card{border-top:3px solid #fcc419}
+.battery-card{border-top:3px solid #51cf66}
+.battery-card.secondary{border-top-color:#74c0fc}
+#camper-hero{height:clamp(170px,29vw,270px);margin:8px 0 10px;background-image:url('camper.png');background-repeat:no-repeat;background-position:center;background-size:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.28))}
+.battery-details{display:flex;flex-direction:column;gap:4px;margin-top:7px}
+.battery-details .sub-val{display:flex;justify-content:space-between;gap:8px}
+.status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:10px 12px;border-radius:10px;background:#1a2a3e;color:#ced4da;font-size:10px}
+#btn-plugs{width:100%;margin-top:10px;padding:13px;background:#1971c2;color:#fff;border:0;border-radius:11px;font-size:13px;font-weight:800}
+#plugs-panel{display:none;position:fixed;inset:0;z-index:20;padding:18px;padding-top:max(18px,env(safe-area-inset-top));background:rgba(8,18,31,.98);overflow-y:auto}
+#plugs-panel.open{display:block}
+#plugs-panel h2{color:#74c0fc;font-size:20px;margin:12px 0 5px}
+#plugs-panel .panel-subtitle{color:#ced4da;font-size:12px;margin-bottom:15px}
+#btn-plugs,#btn-close-plugs{background:#228be6;color:#fff;border:0;border-radius:9px;padding:11px 14px;font-size:12px;font-weight:bold}
+#btn-close-plugs{background:#495057;margin-bottom:8px}
+#card-plugs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.plug-card{background:rgba(15,25,40,.96);border:1px solid rgba(77,171,247,.45);border-radius:10px;padding:10px;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plug-name{color:#e7f5ff;font-size:12px;font-weight:700}
+.plug-state{color:#adb5bd;font-size:10px;margin-top:3px}
+.plug-toggle{border:0;border-radius:8px;padding:8px 10px;min-width:55px;color:#fff;font-size:11px;font-weight:700;background:#495057}
+.plug-toggle.on{background:#2f9e44}.plug-toggle:disabled{opacity:.45}
+#plug-note{color:#ced4da;font-size:11px;margin-top:14px}
+@media(max-width:480px){body{padding:9px}.card{padding:10px}.big-val{font-size:22px}#camper-hero{height:175px;margin:5px 0 8px}.grid{gap:8px}#card-plugs{gap:8px}}
+@media(max-width:340px){.grid,#card-plugs{grid-template-columns:1fr}#camper-hero{height:145px}}
+@media(orientation:landscape) and (max-height:520px){body{padding:7px}header{padding:3px 4px 7px}.brand{font-size:18px}#camper-hero{height:115px;margin:3px 0}.card{padding:8px 11px}.big-val{font-size:20px}.section-title{margin:4px 2px}}
+</style>
+</head>
+<body>
+<div id="dashboard">
+<header><div><div class="brand">PLANCIA <span>ADRIA</span></div><div class="subtitle">Camper • Monitoraggio energetico</div></div><div aria-hidden="true" style="font-size:25px">🚐</div></header>
+<div class="section-title">PRODUZIONE SOLARE</div>
+<div class="grid">
+  <div class="card solar-card"><div class="card-title">☀️ Solare 505 W · MPPT 100/30</div><div class="big-val yellow" id="solar-w">-- W</div><div class="sub-val" id="solar-state">In attesa dati...</div></div>
+  <div class="card solar-card"><div class="card-title">☀️ Solare 150 W · MPPT 100/20</div><div class="big-val yellow" id="solar2-w">-- W</div><div class="sub-val" id="solar2-state">In attesa dati...</div></div>
+</div>
+<div id="camper-hero" role="img" aria-label="Vecchio camper Adria bianco"></div>
+<div class="section-title">STATO BATTERIE</div>
+<div class="grid">
+  <div class="card battery-card"><div class="card-title">Batteria 24 V · 200 Ah</div><div class="big-val green" id="batt-soc">-- %</div><div class="battery-details"><div class="sub-val" id="batt-v">--.- V | --.- A</div><div class="sub-val" id="batt-w">Potenza: -- W</div></div></div>
+  <div class="card battery-card secondary"><div class="card-title">Batteria 12 V · 100 Ah</div><div class="big-val green" id="batt12-soc">-- %</div><div class="battery-details"><div class="sub-val" id="batt12-v">--.- V | --.- A</div><div class="sub-val" id="batt12-w">Potenza: -- W</div></div></div>
+</div>
+<div class="status-row"><span>● Victron GlobalLink</span><span id="last-update">Connessione a VRM...</span></div>
+<button id="btn-plugs" onclick="openPlugs()">⚡ COMANDI PRESE LSC</button>
+  <div id="plugs-panel">
+    <button id="btn-close-plugs" onclick="closePlugs()">← Torna alla plancia</button>
+    <h2>Comandi prese LSC</h2>
+    <div class="panel-subtitle">Controllo delle sei prese del camper</div>
+  <div id="card-plugs">
+    <div class="plug-card"><div><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Da configurare</div></div><button class="plug-toggle" id="btn-boiler" disabled onclick="togglePlug('boiler')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">Victron 24/12</div><div class="plug-state" id="state-victron2412">Da configurare</div></div><button class="plug-toggle" id="btn-victron2412" disabled onclick="togglePlug('victron2412')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">Victron 12/10</div><div class="plug-state" id="state-victron1210">Da configurare</div></div><button class="plug-toggle" id="btn-victron1210" disabled onclick="togglePlug('victron1210')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">220</div><div class="plug-state" id="state-mains220">Da configurare</div></div><button class="plug-toggle" id="btn-mains220" disabled onclick="togglePlug('mains220')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">Fossibot charger</div><div class="plug-state" id="state-fossibot">Da configurare</div></div><button class="plug-toggle" id="btn-fossibot" disabled onclick="togglePlug('fossibot')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">Frigorifero</div><div class="plug-state" id="state-fridge">Da configurare</div></div><button class="plug-toggle" id="btn-fridge" disabled onclick="togglePlug('fridge')">--</button></div>
+  </div>
+  <div id="plug-note">Collegamento LSC: in attesa di configurazione.</div>
+  </div>
+</div>
+<script>
+function openPlugs() { document.getElementById('plugs-panel').classList.add('open'); loadPlugs(); }
+function closePlugs() { document.getElementById('plugs-panel').classList.remove('open'); }
+
+function findValue(records, codes, instanceId) {
+  if (!records) return null;
+  for (var key in records) {
+    if (records.hasOwnProperty(key)) {
+      var item = records[key];
+      if (instanceId !== undefined && item.instance !== undefined && parseInt(item.instance, 10) !== instanceId) {
+        continue;
+      }
+      for (var i = 0; i < codes.length; i++) {
+        if (item.code === codes[i] && item.rawValue !== undefined) return parseFloat(item.rawValue);
+      }
+    }
+  }
+  return null;
+}
+
+function updateBatteryCard(soc, volt, curr, socId, vId, wId) {
+  if (soc !== null) {
+    var socEl = document.getElementById(socId);
+    socEl.innerHTML = soc.toFixed(1) + ' %';
+    socEl.className = 'big-val ' + (soc > 40 ? 'green' : (soc > 20 ? 'yellow' : 'red'));
+  }
+  if (volt !== null && curr !== null) {
+    document.getElementById(vId).innerHTML = volt.toFixed(2) + ' V | ' + (curr >= 0 ? '+' : '') + curr.toFixed(1) + ' A';
+    var wattBatt = volt * curr;
+    document.getElementById(wId).innerHTML = 'Potenza: ' + (wattBatt >= 0 ? '+' : '') + wattBatt.toFixed(0) + ' W';
+  } else if (volt !== null) {
+    document.getElementById(vId).innerHTML = volt.toFixed(2) + ' V';
+  }
+}
+
+function fetchVRM() {
+  document.getElementById('last-update').innerHTML = 'Aggiornamento...';
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', '/api/vrm', true);
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState === 4) {
+      if (xhr.status === 200) {
+        try {
+          var data = JSON.parse(xhr.responseText);
+          var recs = data.records;
+
+          // Batteria principale 24V 200Ah (istanza 100)
+          var soc24 = findValue(recs, ['bs', 'SOC'], 100);
+          var volt24 = findValue(recs, ['bv', 'V'], 100);
+          var curr24 = findValue(recs, ['bc', 'I'], 100);
+          updateBatteryCard(soc24, volt24, curr24, 'batt-soc', 'batt-v', 'batt-w');
+
+          // Batteria servizi 12V 95Ah (istanza 103)
+          var soc12 = findValue(recs, ['bs', 'SOC'], 103);
+          var volt12 = findValue(recs, ['bv', 'V'], 103);
+          var curr12 = findValue(recs, ['bc', 'I'], 103);
+          updateBatteryCard(soc12, volt12, curr12, 'batt12-soc', 'batt12-v', 'batt12-w');
+
+          // Solare 1: MPPT 100/30 (istanza 101)
+          var solarW = findValue(recs, ['P', 'ScW', 'pvy'], 101);
+          if (solarW !== null) {
+            document.getElementById('solar-w').innerHTML = solarW.toFixed(0) + ' W';
+            document.getElementById('solar-state').innerHTML = solarW > 5 ? 'In ricarica solare' : 'Standby / Notte';
+          }
+
+          // Solare 2: MPPT 100/20 (istanza 102)
+          var solar2W = findValue(recs, ['P', 'ScW', 'pvy'], 102);
+          if (solar2W !== null) {
+            document.getElementById('solar2-w').innerHTML = solar2W.toFixed(0) + ' W';
+            document.getElementById('solar2-state').innerHTML = solar2W > 5 ? 'In ricarica solare' : 'Standby / Notte';
+          }
+
+          var now = new Date();
+          document.getElementById('last-update').innerHTML = 'Aggiornato alle ' + ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2);
+        } catch (e) { document.getElementById('last-update').innerHTML = 'Errore lettura dati'; }
+      } else { document.getElementById('last-update').innerHTML = 'Errore Server (' + xhr.status + ')'; }
+    }
+  };
+  xhr.send();
+}
+
+var plugNames = ['boiler','victron2412','victron1210','mains220','fossibot','fridge'];
+function setPlug(name, on) {
+  var btn = document.getElementById('btn-' + name);
+  btn.disabled = false;
+  btn.textContent = on ? 'ON' : 'OFF';
+  btn.className = 'plug-toggle' + (on ? ' on' : '');
+  document.getElementById('state-' + name).textContent = on ? 'Accesa' : 'Spenta';
+  btn.dataset.on = on ? 'true' : 'false';
+}
+function loadPlugs() {
+  plugNames.forEach(function(name) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/tuya?device=' + encodeURIComponent(name), true);
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status === 200) {
+        try {
+          var data = JSON.parse(xhr.responseText);
+          if (typeof data.on === 'boolean') setPlug(name, data.on);
+          else document.getElementById('state-' + name).textContent = 'Stato non disponibile';
+        } catch(e) { document.getElementById('state-' + name).textContent = 'Errore lettura'; }
+      } else {
+        var msg = 'Da configurare';
+        try { msg = JSON.parse(xhr.responseText).error || msg; } catch(e) {}
+        document.getElementById('state-' + name).textContent = msg;
+      }
+    };
+    xhr.send();
+  });
+}
+function togglePlug(name) {
+  var btn = document.getElementById('btn-' + name);
+  var next = btn.dataset.on !== 'true';
+  btn.disabled = true;
+  btn.textContent = '...';
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/tuya', true);
+  xhr.setRequestHeader('Content-Type', 'application/json');
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+    if (xhr.status === 200) {
+      try {
+        var data = JSON.parse(xhr.responseText);
+        if (typeof data.on === 'boolean') setPlug(name, data.on);
+        else { btn.disabled = false; btn.textContent = '??'; }
+      } catch(e) { btn.disabled = false; btn.textContent = '??'; }
+    } else {
+      btn.disabled = false;
+      btn.textContent = btn.dataset.on === 'true' ? 'ON' : 'OFF';
+      document.getElementById('state-' + name).textContent = 'Comando non riuscito';
+    }
+  };
+  xhr.send(JSON.stringify({device:name,on:next}));
+}
+
+window.onload = function() {
+  fetchVRM();
+  loadPlugs();
+  setInterval(fetchVRM, 30000);
+  setInterval(loadPlugs, 30000);
+};
+</script>
+</body>
+</html>
