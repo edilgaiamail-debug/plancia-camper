@@ -86,9 +86,10 @@ module.exports = async function (req, res) {
     return res.status(400).json({ error: 'Dispositivo non riconosciuto' });
   }
 
-  let ids;
+  let ids, codes;
   try {
     ids = JSON.parse(process.env.TUYA_DEVICE_IDS || '{}');
+    codes = JSON.parse(process.env.TUYA_SWITCH_CODES || '{}');
   } catch (_) {
     return res.status(503).json({ error: 'TUYA_DEVICE_IDS non è un JSON valido' });
   }
