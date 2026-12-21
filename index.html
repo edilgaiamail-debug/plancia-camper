@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<!-- Plancia build refresh 2026-12-21-1157 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,18 +18,10 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
 .green { color: #51cf66; }
 .yellow { color: #fcc419; }
 .red { color: #ff6b6b; }
-#solar-heading, #battery-heading { position:absolute; top:2%; color:#74c0fc; font-size:11px; font-weight:800; letter-spacing:1px; }
-#solar-heading { left:5%; }
-#battery-heading { right:5%; }
-#card-solar { top: 6%; left: 5%; }
-#card-solar2 { top: 25%; left: 5%; }
-#card-battery { top: 6%; right: 5%; min-width: 195px; }
-#card-battery12 { top: 25%; right: 5%; min-width: 195px; border-color: rgba(81, 207, 102, 0.55); }
-.meter { height:7px; background:rgba(255,255,255,.13); border-radius:8px; overflow:hidden; margin-top:7px; }
-.meter-fill { height:100%; width:0%; border-radius:8px; transition:width .35s ease; }
-.solar-fill { background:#fcc419; }
-.battery-fill { background:#51cf66; }
-.state-line { font-size:11px; color:#ced4da; margin-top:5px; font-weight:600; }
+#card-solar { top: 5%; left: 5%; }
+#card-solar2 { top: 24%; left: 5%; }
+#card-battery { top: 20%; right: 5%; min-width: 195px; }
+#card-battery12 { top: 43%; right: 5%; min-width: 195px; border-color: rgba(81, 207, 102, 0.55); }
 #card-status { bottom: 5%; left: 5%; }
 
 #card-plugs { position:static; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:18px; }
@@ -48,6 +39,7 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
 #btn-plugs, #btn-close-plugs { background:#228be6; color:#fff; border:0; border-radius:10px; padding:11px 14px; font-size:13px; font-weight:bold; }
 #btn-close-plugs { background:#495057; margin-bottom:14px; }
 #btn-plugs { position:absolute; bottom:5%; right:5%; }
+#btn-refresh { right:auto; left:5%; }
 @media (max-width:600px) {
   #card-plugs { grid-template-columns:1fr; gap:8px; }
   #plugs-panel { padding:16px; }
@@ -56,60 +48,32 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
   .plug-toggle { min-width:58px; padding:8px 10px; }
 }
 
-
-@media (orientation: landscape) and (max-height: 500px) {
-  body { align-items: stretch; }
-  #dashboard { width:100vw; height:100dvh; max-width:none; max-height:none; background-size:cover; }
-  #solar-heading, #battery-heading { top:2%; font-size:10px; }
-  #solar-heading { left:3%; }
-  #battery-heading { right:3%; }
-  .card { min-width:0; width:44%; padding:6px 9px; border-radius:9px; }
-  .card-title { font-size:9px; margin-bottom:2px; }
-  .big-val { font-size:19px; }
-  .sub-val { font-size:10px; margin-top:1px; }
-  .state-line { font-size:9px; margin-top:3px; }
-  .meter { height:5px; margin-top:4px; }
-  #card-solar { top:9%; left:3%; }
-  #card-solar2 { top:51%; left:3%; }
-  #card-battery { top:9%; right:3%; }
-  #card-battery12 { top:51%; right:3%; }
-  #card-status { display:none; }
-  #btn-plugs { bottom:2%; right:3%; padding:7px 10px; font-size:11px; }
-}
-
+#btn-refresh { position: absolute; bottom: 5%; right: 5%; background: #228be6; color: #fff; border: none; border-radius: 10px; padding: 12px 16px; font-size: 14px; font-weight: bold; }
 </style>
 </head>
 <body>
 <div id="dashboard">
-  <div id="solar-heading">PRODUZIONE SOLARE · MPPT</div>
-  <div id="battery-heading">BATTERIE · SMARTSHUNT</div>
   <div class="card" id="card-solar">
-    <div class="card-title">Pannello 505W · MPPT 100/30</div>
+    <div class="card-title">Solare 505W (100/30)</div>
     <div class="big-val yellow" id="solar-w">-- W</div>
-    <div class="state-line" id="solar-state">In attesa dati...</div>
-    <div class="meter"><div class="meter-fill solar-fill" id="solar-meter"></div></div>
+    <div class="sub-val" id="solar-state">In attesa dati...</div>
   </div>
   <div class="card" id="card-solar2">
-    <div class="card-title">Pannello 150W · MPPT 100/20</div>
+    <div class="card-title">Solare 150w (100/20) </div>
     <div class="big-val yellow" id="solar2-w">-- W</div>
-    <div class="state-line" id="solar2-state">In attesa dati...</div>
-    <div class="meter"><div class="meter-fill solar-fill" id="solar2-meter"></div></div>
+    <div class="sub-val" id="solar2-state">In attesa dati...</div>
   </div>
   <div class="card" id="card-battery">
     <div class="card-title">Batteria 24V 200Ah</div>
     <div class="big-val green" id="batt-soc">-- %</div>
     <div class="sub-val" id="batt-v">--.- V | --.- A</div>
     <div class="sub-val" id="batt-w">Potenza: -- W</div>
-    <div class="state-line" id="batt-state">Stato: in attesa</div>
-    <div class="meter"><div class="meter-fill battery-fill" id="batt-meter"></div></div>
   </div>
   <div class="card" id="card-battery12">
     <div class="card-title">Batteria 12V 100Ah</div>
     <div class="big-val green" id="batt12-soc">-- %</div>
     <div class="sub-val" id="batt12-v">--.- V | --.- A</div>
     <div class="sub-val" id="batt12-w">Potenza: -- W</div>
-    <div class="state-line" id="batt12-state">Stato: in attesa</div>
-    <div class="meter"><div class="meter-fill battery-fill" id="batt12-meter"></div></div>
   </div>
   <div class="card" id="card-status">
     <div class="card-title">Victron GlobalLink</div>
@@ -132,6 +96,7 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
   <div id="plug-note">Collegamento LSC: in attesa di configurazione.</div>
   </div>
 
+  <button id="btn-refresh" onclick="fetchVRM()">Aggiorna</button>
 </div>
 <script>
 function openPlugs() { document.getElementById('plugs-panel').classList.add('open'); loadPlugs(); }
@@ -153,13 +118,11 @@ function findValue(records, codes, instanceId) {
   return null;
 }
 
-function updateBatteryCard(soc, volt, curr, socId, vId, wId, stateId, meterId) {
+function updateBatteryCard(soc, volt, curr, socId, vId, wId) {
   if (soc !== null) {
     var socEl = document.getElementById(socId);
     socEl.innerHTML = soc.toFixed(1) + ' %';
     socEl.className = 'big-val ' + (soc > 40 ? 'green' : (soc > 20 ? 'yellow' : 'red'));
-    document.getElementById(meterId).style.width = Math.max(0, Math.min(100, soc)) + '%';
-    document.getElementById(stateId).textContent = 'Stato carica: ' + (soc >= 80 ? 'Alta' : (soc >= 40 ? 'Media' : 'Bassa'));
   }
   if (volt !== null && curr !== null) {
     document.getElementById(vId).innerHTML = volt.toFixed(2) + ' V | ' + (curr >= 0 ? '+' : '') + curr.toFixed(1) + ' A';
@@ -185,28 +148,26 @@ function fetchVRM() {
           var soc24 = findValue(recs, ['bs', 'SOC'], 100);
           var volt24 = findValue(recs, ['bv', 'V'], 100);
           var curr24 = findValue(recs, ['bc', 'I'], 100);
-          updateBatteryCard(soc24, volt24, curr24, 'batt-soc', 'batt-v', 'batt-w', 'batt-state', 'batt-meter');
+          updateBatteryCard(soc24, volt24, curr24, 'batt-soc', 'batt-v', 'batt-w');
 
           // Batteria servizi 12V 95Ah (istanza 103)
           var soc12 = findValue(recs, ['bs', 'SOC'], 103);
           var volt12 = findValue(recs, ['bv', 'V'], 103);
           var curr12 = findValue(recs, ['bc', 'I'], 103);
-          updateBatteryCard(soc12, volt12, curr12, 'batt12-soc', 'batt12-v', 'batt12-w', 'batt12-state', 'batt12-meter');
+          updateBatteryCard(soc12, volt12, curr12, 'batt12-soc', 'batt12-v', 'batt12-w');
 
           // Solare 1: MPPT 100/30 (istanza 101)
           var solarW = findValue(recs, ['P', 'ScW', 'pvy'], 101);
           if (solarW !== null) {
             document.getElementById('solar-w').innerHTML = solarW.toFixed(0) + ' W';
-            document.getElementById('solar-state').innerHTML = solarW > 5 ? 'Produzione attiva' : 'Standby / Notte';
-            document.getElementById('solar-meter').style.width = Math.max(0, Math.min(100, solarW / 505 * 100)) + '%';
+            document.getElementById('solar-state').innerHTML = solarW > 5 ? 'In ricarica solare' : 'Standby / Notte';
           }
 
           // Solare 2: MPPT 100/20 (istanza 102)
           var solar2W = findValue(recs, ['P', 'ScW', 'pvy'], 102);
           if (solar2W !== null) {
             document.getElementById('solar2-w').innerHTML = solar2W.toFixed(0) + ' W';
-            document.getElementById('solar2-state').innerHTML = solar2W > 5 ? 'Produzione attiva' : 'Standby / Notte';
-            document.getElementById('solar2-meter').style.width = Math.max(0, Math.min(100, solar2W / 150 * 100)) + '%';
+            document.getElementById('solar2-state').innerHTML = solar2W > 5 ? 'In ricarica solare' : 'Standby / Notte';
           }
 
           var now = new Date();
