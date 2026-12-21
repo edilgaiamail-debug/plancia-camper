@@ -39,7 +39,6 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
 #btn-plugs, #btn-close-plugs { background:#228be6; color:#fff; border:0; border-radius:10px; padding:11px 14px; font-size:13px; font-weight:bold; }
 #btn-close-plugs { background:#495057; margin-bottom:14px; }
 #btn-plugs { position:absolute; bottom:5%; right:5%; }
-#btn-refresh { right:auto; left:5%; }
 @media (max-width:600px) {
   #card-plugs { grid-template-columns:1fr; gap:8px; }
   #plugs-panel { padding:16px; }
@@ -48,7 +47,6 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
   .plug-toggle { min-width:58px; padding:8px 10px; }
 }
 
-#btn-refresh { position: absolute; bottom: 5%; right: 5%; background: #228be6; color: #fff; border: none; border-radius: 10px; padding: 12px 16px; font-size: 14px; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -95,8 +93,6 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
   </div>
   <div id="plug-note">Collegamento LSC: in attesa di configurazione.</div>
   </div>
-
-  <button id="btn-refresh" onclick="fetchVRM()">Aggiorna</button>
 </div>
 <script>
 function openPlugs() { document.getElementById('plugs-panel').classList.add('open'); loadPlugs(); }
