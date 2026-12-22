@@ -116,10 +116,9 @@ function getPlanciaKey() {
 }
 function openPlugs() {
   if (!getPlanciaKey()) return;
-  document.getElementById('plugs-panel').classList.add('open');
   loadPlugs();
 }
-function closePlugs() { document.getElementById('plugs-panel').classList.remove('open'); }
+function closePlugs() {}
 
 function findValue(records, codes, instanceId) {
   if (!records) return null;
@@ -271,6 +270,12 @@ function togglePlug(name) {
 
 window.onload = function() {
   fetchVRM();
+  plugNames.forEach(function(name) {
+    var btn = document.getElementById('btn-' + name);
+    btn.disabled = false;
+    btn.textContent = 'ACCEDI';
+    document.getElementById('state-' + name).textContent = 'Tocca per inserire codice';
+  });
   loadPlugs();
   setInterval(fetchVRM, 30000);
   setInterval(loadPlugs, 30000);
