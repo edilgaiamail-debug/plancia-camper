@@ -21,6 +21,7 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
 .red { color:#a33b32; }
 #card-solar { top:7%; left:3%; }
 #card-solar2 { top:27%; left:3%; }
+#card-consumption24 { top:47%; left:3%; }
 #card-battery { top:17%; right:1.5%; min-width:190px; }
 #card-battery12 { top:43%; right:1.5%; min-width:190px; }
 #card-status { bottom:14%; left:3%; }
@@ -52,6 +53,7 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
   .sub-val { font-size:9px; }
   #card-solar { top:7%; left:2%; }
   #card-solar2 { top:7%; left:auto; right:2%; }
+  #card-consumption24 { top:20%; left:auto; right:2%; }
   #card-battery { top:auto; bottom:14%; left:2%; right:auto; }
   #card-battery12 { top:auto; bottom:14%; right:1%; }
   #card-battery { bottom:34%; }
@@ -76,6 +78,11 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
     <div class="card-title">Solare 150w (100/20) </div>
     <div class="big-val yellow" id="solar2-w">-- W</div>
     <div class="sub-val" id="solar2-state">In attesa dati...</div>
+  </div>
+  <div class="card" id="card-consumption24">
+    <div class="card-title">Consumi linea 24V</div>
+    <div class="big-val yellow" id="consumption24-w">-- W</div>
+    <div class="sub-val" id="consumption24-state">In attesa dati...</div>
   </div>
   <div class="card" id="card-battery">
     <div class="card-title">Batteria 24V 200Ah</div>
@@ -167,6 +174,16 @@ function fetchVRM() {
           var volt24 = findValue(recs, ['bv', 'V'], 100);
           var curr24 = findValue(recs, ['bc', 'I'], 100);
           updateBatteryCard(soc24, volt24, curr24, 'batt-soc', 'batt-v', 'batt-w');
+
+          // Prelievo netto istantaneo dalla batteria della linea 24V.
+          if (volt24 !== null && curr24 !== null) {
+            var netPower24 = volt24 * curr24;
+            var draw24 = curr24 < 0 ? Math.abs(netPower24) : 0;
+            document.getElementById('consumption24-w').innerHTML = draw24.toFixed(0) + ' W';
+            document.getElementById('consumption24-state').innerHTML =
+              curr24 < -0.1 ? 'Prelievo dalla batteria' :
+              curr24 > 0.1 ? 'Batteria in ricarica' : 'Nessun prelievo netto';
+          }
 
           // Batteria servizi 12V 95Ah (istanza 103)
           var soc12 = findValue(recs, ['bs', 'SOC'], 103);
