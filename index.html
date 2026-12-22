@@ -595,3 +595,10 @@ window.onload = function() {
 </script>
 </body>
 </html>
+
+
+/* Allinea l'altezza delle schede batteria a quelle solari su telefono verticale */
+@media (max-width:600px) and (orientation:portrait){
+  #card-battery .sub-val:last-child,
+  #card-battery12 .sub-val:last-child{display:none!important}
+}
