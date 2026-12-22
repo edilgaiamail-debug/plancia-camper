@@ -58,6 +58,21 @@ body { background:#e9e8e3; color:#252525; width:100vw; height:100vh; height:100d
   .plug-name { font-size:12px; }
   .plug-toggle { min-width:58px; padding:8px 10px; }
 }
+
+#bottom-nav{position:absolute;left:2%;right:2%;bottom:1.5%;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.nav-btn{border:1px solid rgba(70,70,70,.25);border-radius:11px;background:rgba(250,249,245,.96);color:#333;padding:10px 4px;font-size:11px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.nav-btn.active{background:#344f63;color:#fff;border-color:#344f63}
+#detail-panel{display:none;position:absolute;inset:0;z-index:30;background:rgba(239,238,232,.98);padding:24px 18px 78px;overflow:auto;color:#252525}
+#detail-panel.open{display:block}
+#detail-panel h2{font-size:22px;margin:6px 0 16px}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.detail-card{background:#faf9f5;border:1px solid rgba(70,70,70,.2);border-radius:13px;padding:16px;box-shadow:0 2px 9px rgba(0,0,0,.08);min-width:0}
+.detail-label{font-size:11px;font-weight:800;letter-spacing:.7px;color:#68665f;text-transform:uppercase;margin-bottom:8px}
+.detail-value{font-size:27px;font-weight:850;color:#344f63}
+.detail-note{font-size:12px;color:#666;margin-top:5px}
+#detail-back{border:0;border-radius:9px;background:#4d514b;color:white;padding:11px 14px;font-weight:800;margin-bottom:12px}
+@media(max-width:600px){#bottom-nav{bottom:1%;gap:4px}.nav-btn{font-size:9px;padding:9px 2px;border-radius:8px}#detail-panel{padding:18px 12px 76px}.detail-grid{grid-template-columns:1fr 1fr}.detail-card{padding:12px}.detail-value{font-size:22px}}
+
 </style>
 </head>
 <body>
@@ -89,6 +104,20 @@ body { background:#e9e8e3; color:#252525; width:100vw; height:100vh; height:100d
     <div class="sub-val" id="last-update">Connessione a VRM...</div>
   </div>
 
+
+  <div id="bottom-nav" aria-label="Navigazione plancia">
+    <button class="nav-btn active" data-tab="home" onclick="openTab('home')">HOME</button>
+    <button class="nav-btn" data-tab="batterie" onclick="openTab('batterie')">BATTERIE</button>
+    <button class="nav-btn" data-tab="impianti" onclick="openTab('impianti')">IMPIANTI</button>
+    <button class="nav-btn" data-tab="info" onclick="openTab('info')">INFO</button>
+    <button class="nav-btn" data-tab="impostazioni" onclick="openTab('impostazioni')">IMPOST.</button>
+  </div>
+  <div id="detail-panel">
+    <button id="detail-back" onclick="openTab('home')">← Torna alla plancia</button>
+    <h2 id="detail-title">Plancia Adria</h2>
+    <div id="detail-content"></div>
+  </div>
+
   <button id="btn-plugs" onclick="openPlugs()">Prese LSC</button>
   <div id="plugs-panel">
     <button id="btn-close-plugs" onclick="closePlugs()">← Torna alla plancia</button>
@@ -106,6 +135,43 @@ body { background:#e9e8e3; color:#252525; width:100vw; height:100vh; height:100d
   </div>
 </div>
 <script>
+
+function openTab(tab) {
+  var panel = document.getElementById('detail-panel');
+  var content = document.getElementById('detail-content');
+  var title = document.getElementById('detail-title');
+  document.querySelectorAll('.nav-btn').forEach(function(b) {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  if (tab === 'home') { panel.classList.remove('open'); return; }
+  panel.classList.add('open');
+  if (tab === 'batterie') {
+    title.textContent = 'Carica residua batterie';
+    content.innerHTML = '<div class="detail-grid"><div class="detail-card"><div class="detail-label">Batteria 24 V</div><div class="detail-value" id="detail-soc24">-- %</div><div class="detail-note">Capacità residua</div></div><div class="detail-card"><div class="detail-label">Batteria 12 V</div><div class="detail-value" id="detail-soc12">-- %</div><div class="detail-note">Capacità residua</div></div></div>';
+  } else if (tab === 'impianti') {
+    title.textContent = 'Consumi istantanei';
+    content.innerHTML = '<div class="detail-grid"><div class="detail-card"><div class="detail-label">Impianto 24 V</div><div class="detail-value" id="detail-w24">-- W</div><div class="detail-note">Potenza istantanea rilevata dallo SmartShunt</div></div><div class="detail-card"><div class="detail-label">Impianto 12 V</div><div class="detail-value" id="detail-w12">-- W</div><div class="detail-note">Potenza istantanea rilevata dallo SmartShunt</div></div></div>';
+  } else if (tab === 'info') {
+    title.textContent = 'Produzione solare';
+    content.innerHTML = '<div class="detail-grid"><div class="detail-card"><div class="detail-label">Solare impianto 24 V · MPPT 100/30</div><div class="detail-value" id="detail-solar24">-- W</div><div class="detail-note" id="detail-solar24-state">In attesa dati</div></div><div class="detail-card"><div class="detail-label">Solare impianto 12 V · MPPT 100/20</div><div class="detail-value" id="detail-solar12">-- W</div><div class="detail-note" id="detail-solar12-state">In attesa dati</div></div></div>';
+  } else {
+    title.textContent = 'Impostazioni';
+    content.innerHTML = '<div class="detail-card"><div class="detail-label">Aggiornamento dati</div><div class="detail-note" id="detail-last-update">I dati Victron si aggiornano automaticamente ogni 30 secondi.</div><button class="nav-btn" style="margin-top:14px" onclick="fetchVRM()">AGGIORNA ORA</button></div>';
+  }
+  syncDetailPanels();
+}
+function syncDetailPanels() {
+  var pairs = [['batt-soc','detail-soc24'],['batt12-soc','detail-soc12'],['batt-w','detail-w24'],['batt12-w','detail-w12'],['solar-w','detail-solar24'],['solar2-w','detail-solar12'],['solar-state','detail-solar24-state'],['solar2-state','detail-solar12-state'],['last-update','detail-last-update']];
+  pairs.forEach(function(pair) {
+    var from = document.getElementById(pair[0]), to = document.getElementById(pair[1]);
+    if (from && to) {
+      var value = from.textContent;
+      if (pair[0] === 'batt-w' || pair[0] === 'batt12-w') value = value.replace('Potenza: ','');
+      to.textContent = value;
+    }
+  });
+}
+
 function getPlanciaKey() {
   var key = sessionStorage.getItem('planciaApiKey');
   if (!key) {
@@ -193,6 +259,7 @@ function fetchVRM() {
 
           var now = new Date();
           document.getElementById('last-update').innerHTML = 'Aggiornato alle ' + ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2);
+          syncDetailPanels();
         } catch (e) { document.getElementById('last-update').innerHTML = 'Errore lettura dati'; }
       } else { document.getElementById('last-update').innerHTML = 'Errore Server (' + xhr.status + ')'; }
     }
