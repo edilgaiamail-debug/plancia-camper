@@ -195,6 +195,27 @@ body{background:#0b1420;color:#e8f1fa}
  .detail-value{font-size:21px}
 }
 
+
+/* Compattazione verticale: ripristina proporzioni contenute delle caselle su telefono */
+@media (max-width:600px) and (orientation:portrait){
+  #dashboard{background-size:auto 40%;background-position:center 50%}
+  #dashboard::before{font-size:9px;padding:5px 10px;letter-spacing:1px}
+  .card{width:39%;max-width:150px;padding:6px 7px;border-radius:8px}
+  .card-title{font-size:7px;letter-spacing:.35px;margin-bottom:3px}
+  .big-val{font-size:16px;line-height:1.15}
+  .sub-val{font-size:8px;line-height:1.2}
+  #card-solar,#card-solar2{top:8%;width:39%}
+  #card-solar{left:2%}
+  #card-solar2{left:auto;right:2%}
+  #card-battery,#card-battery12{top:22%;width:39%}
+  #card-battery{left:2%;right:auto}
+  #card-battery12{right:2%}
+  #card-status{bottom:11%;left:2%;width:39%}
+  #btn-plugs{bottom:11%;right:2%;padding:8px 10px;font-size:9px}
+  #bottom-nav{bottom:1%;gap:3px}
+  .nav-btn{font-size:8px;padding:8px 1px}
+}
+
 </style>
 </head>
 <body>
