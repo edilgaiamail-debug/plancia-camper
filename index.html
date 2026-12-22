@@ -216,6 +216,61 @@ body{background:#0b1420;color:#e8f1fa}
   .nav-btn{font-size:8px;padding:8px 1px}
 }
 
+
+/* Ripristino disposizione originale: solare in colonna a sinistra, batterie in colonna a destra */
+body{background:#e9e8e3;color:#252525}
+#dashboard{background:#eeede8 url('camper.png') center/contain no-repeat;max-width:1024px;max-height:768px;overflow:hidden}
+#dashboard::before{content:"ADRIA 1989  ·  PLANCIA DI BORDO";top:2%;color:#343434;background:rgba(248,247,242,.88);border:1px solid rgba(80,80,80,.22);border-radius:20px;padding:6px 13px;font-size:11px;letter-spacing:1.5px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.card{background:rgba(250,249,245,.94);color:#252525;border:1px solid rgba(70,70,70,.24);border-radius:10px;padding:9px 12px;box-shadow:0 3px 12px rgba(0,0,0,.16);backdrop-filter:blur(3px);min-width:0}
+.card-title{color:#55534d;font-size:10px;letter-spacing:.9px}
+.big-val{color:#252525;font-size:23px}
+.sub-val{color:#555;font-size:11px}
+.green{color:#347447}.yellow{color:#8a6b22}.red{color:#a33b32}
+#card-solar{top:7%;left:3%;right:auto;width:22%}
+#card-solar2{top:27%;left:3%;right:auto;width:22%}
+#card-battery{top:17%;right:3%;left:auto;width:22%;min-width:0}
+#card-battery12{top:43%;right:3%;left:auto;width:22%;min-width:0}
+#card-status{bottom:10%;left:3%;width:auto}
+#btn-plugs{bottom:10%;right:3%;background:#4d514b;color:#fff;border:0;border-radius:9px;padding:11px 14px;font-size:13px}
+#bottom-nav{bottom:1.5%;left:2%;right:2%;gap:7px}
+.nav-btn{background:rgba(250,249,245,.96);color:#333;border:1px solid rgba(70,70,70,.25);border-radius:11px;padding:10px 4px;font-size:11px}
+.nav-btn.active{background:#344f63;color:#fff;border-color:#344f63}
+#detail-panel{background:rgba(239,238,232,.98);color:#252525}
+#detail-panel h2{color:#292929}
+.detail-card{background:#faf9f5;border:1px solid rgba(70,70,70,.2)}
+.detail-label{color:#68665f}.detail-value{color:#344f63}
+#detail-back,#btn-close-plugs{background:#4d514b;color:#fff}
+#plugs-panel{background:rgba(239,238,232,.98);color:#252525}
+#plugs-panel h2{color:#292929}
+.plug-card{background:rgba(250,249,245,.97);color:#252525;border:1px solid rgba(70,70,70,.25)}
+.plug-name{color:#252525}.plug-state{color:#666}
+.plug-toggle{background:#555;border:1px solid #777}
+.plug-toggle.on{background:#39764a;border-color:#39764a}
+#plug-note{color:#555}
+@media(max-width:600px){
+ #dashboard{background-size:100% auto;background-position:center 48%}
+ #dashboard::before{top:1.5%;font-size:9px;padding:5px 10px}
+ .card{width:43%;max-width:160px;min-width:0!important;box-sizing:border-box;padding:7px 8px;border-radius:8px}
+ .card-title{font-size:8px;letter-spacing:.5px;margin-bottom:3px}
+ .big-val{font-size:18px;line-height:1.15}
+ .sub-val{font-size:8px;line-height:1.2}
+ #card-solar{top:8%;left:2%;right:auto;width:43%}
+ #card-solar2{top:25%;left:2%;right:auto;width:43%}
+ #card-battery{top:8%;right:2%;left:auto;width:43%;min-width:0}
+ #card-battery12{top:25%;right:2%;left:auto;width:43%;min-width:0}
+ #card-status{bottom:11%;left:2%;width:43%}
+ #btn-plugs{bottom:11%;right:2%;padding:8px 10px;font-size:10px}
+ #bottom-nav{bottom:1%;left:1.5%;right:1.5%;gap:4px}
+ .nav-btn{font-size:8px;padding:8px 1px;border-radius:8px}
+ #plugs-panel{padding:14px}
+ #card-plugs{grid-template-columns:1fr 1fr;gap:7px}
+ .plug-card{padding:8px 7px;gap:5px}
+ .plug-name{font-size:10px}
+ .plug-toggle{min-width:48px;padding:7px 8px;font-size:10px}
+ #detail-panel{padding:16px 12px 72px}
+ .detail-value{font-size:21px}
+}
+
 </style>
 </head>
 <body>
