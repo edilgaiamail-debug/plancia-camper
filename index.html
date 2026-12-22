@@ -271,6 +271,55 @@ body{background:#e9e8e3;color:#252525}
  .detail-value{font-size:21px}
 }
 
+
+/* FIX DEFINITIVO LAYOUT ADRIA: tema blu notte e colonne laterali */
+body{background:#0b1420!important;color:#e8f1fa!important}
+#dashboard{background:#101926 url('camper.png') center 52%/auto 68% no-repeat!important;max-width:1024px;max-height:768px;overflow:hidden}
+#dashboard::before{content:"PLANCIA ADRIA"!important;color:#74c0fc!important;background:rgba(16,25,38,.96)!important;border:1px solid rgba(116,192,252,.34)!important}
+.card{background:linear-gradient(145deg,rgba(29,48,70,.97),rgba(20,34,53,.97))!important;color:#edf6ff!important;border:1px solid rgba(116,192,252,.35)!important;border-radius:12px!important;min-width:0!important;max-width:220px;box-sizing:border-box;overflow:hidden}
+.card-title{color:#74c0fc!important}
+.big-val{color:#f2f7fc!important}
+.sub-val{color:#a9bfd2!important}
+.green{color:#61d6a5!important}.yellow{color:#ffd166!important}.red{color:#ff7777!important}
+#card-solar{top:10%;left:3%;right:auto;width:22%}
+#card-solar2{top:29%;left:3%;right:auto;width:22%}
+#card-battery{top:15%;right:3%;left:auto;width:22%}
+#card-battery12{top:40%;right:3%;left:auto;width:22%}
+#card-status{bottom:11%;left:3%;width:22%;background:rgba(20,34,53,.96)!important}
+#btn-plugs{bottom:11%;right:3%;background:linear-gradient(135deg,#1971c2,#339af0)!important;color:#fff!important}
+#bottom-nav .nav-btn{background:rgba(29,48,70,.97)!important;color:#b9d8ef!important;border:1px solid rgba(116,192,252,.24)!important}
+#bottom-nav .nav-btn.active{background:linear-gradient(135deg,#1971c2,#339af0)!important;color:#fff!important}
+#detail-panel,#plugs-panel{background:rgba(13,23,36,.985)!important;color:#edf6ff!important}
+#detail-panel h2,#plugs-panel h2{color:#edf6ff!important}
+.detail-card,.plug-card{background:linear-gradient(145deg,#1d3046,#142235)!important;color:#edf6ff!important;border:1px solid rgba(116,192,252,.25)!important}
+.detail-label{color:#74c0fc!important}.detail-value{color:#f2f7fc!important}.detail-note,.plug-state,#plug-note{color:#a9bfd2!important}
+.plug-name{color:#edf6ff!important}
+#detail-back,#btn-close-plugs{background:#24577f!important;color:#fff!important}
+.plug-toggle{background:#42627e!important}.plug-toggle.on{background:#21865d!important}
+@media(max-width:600px){
+ #dashboard{background-size:auto 39%!important;background-position:center 49%!important}
+ #dashboard::before{top:1.3%;font-size:10px;padding:6px 12px}
+ .card{width:39%!important;max-width:150px!important;min-width:0!important;padding:7px 7px!important;border-radius:9px!important}
+ .card-title{font-size:7px!important;letter-spacing:.3px!important;line-height:1.2}
+ .big-val{font-size:16px!important;line-height:1.15}
+ .sub-val{font-size:8px!important;line-height:1.2;overflow-wrap:anywhere}
+ #card-solar{top:8%!important;left:2%!important;right:auto!important}
+ #card-solar2{top:27%!important;left:2%!important;right:auto!important}
+ #card-battery{top:13%!important;right:2%!important;left:auto!important}
+ #card-battery12{top:39%!important;right:2%!important;left:auto!important}
+ #card-status{bottom:11%!important;left:2%!important;width:39%!important}
+ #btn-plugs{bottom:11%!important;right:2%!important;padding:8px 9px!important;font-size:9px!important}
+ #bottom-nav{bottom:1%!important;left:1.5%!important;right:1.5%!important;gap:3px!important}
+ .nav-btn{font-size:8px!important;padding:8px 1px!important;border-radius:8px!important}
+ #plugs-panel{padding:14px!important}
+ #card-plugs{grid-template-columns:1fr 1fr!important;gap:7px!important}
+ .plug-card{padding:8px 7px!important;gap:5px!important}
+ .plug-name{font-size:10px!important}
+ .plug-toggle{min-width:48px!important;padding:7px 8px!important;font-size:10px!important}
+ #detail-panel{padding:16px 12px 72px!important}
+ .detail-value{font-size:21px!important}
+}
+
 </style>
 </head>
 <body>
