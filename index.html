@@ -243,7 +243,7 @@ function sensorValue(item) {
   if (!item || item.value === undefined || item.value === null) return null;
   var value = Number(item.value);
   if (!Number.isFinite(value)) return null;
-  return Math.abs(value) >= 100 ? value / 10 : value;
+  return Math.abs(value) > 50 ? value / 10 : value;
 }
 function loadSensor(force) {
   var accessKey = sessionStorage.getItem('planciaApiKey');
