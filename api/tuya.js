@@ -1,12 +1,12 @@
 const crypto = require('crypto');
 
 const DEVICES = {
-  boiler: 'TUYA_BOILER_ID',
-  victron2412: 'TUYA_VICTRON2412_ID',
-  victron1210: 'TUYA_VICTRON1210_ID',
-  mains220: 'TUYA_220_ID',
-  fossibot: 'TUYA_FOSSIBOT_ID',
-  fridge: 'TUYA_FRIDGE_ID'
+  boiler: 'bfcf9a69a38597aaf232hf',
+  victron2412: 'bf4a3cf7d5d477bd85adsh',
+  victron1210: 'bfc6372e9bfda12bfdljmy',
+  mains220: 'bffbadfe4184f1329cvl1x',
+  fossibot: 'bf8534e43c38b540a6un48',
+  fridge: 'bf37835896b90a05a2vz8o'
 };
 
 const BASE_URL = process.env.TUYA_REGION || 'https://openapi.tuyaeu.com';
@@ -86,14 +86,13 @@ module.exports = async function (req, res) {
     return res.status(400).json({ error: 'Dispositivo non riconosciuto' });
   }
 
-  let ids, codes;
+  let codes;
   try {
-    ids = JSON.parse(process.env.TUYA_DEVICE_IDS || '{}');
     codes = JSON.parse(process.env.TUYA_SWITCH_CODES || '{}');
   } catch (_) {
-    return res.status(503).json({ error: 'TUYA_DEVICE_IDS non è un JSON valido' });
+    return res.status(503).json({ error: 'TUYA_SWITCH_CODES non è un JSON valido' });
   }
-  const deviceId = ids[deviceName];
+  const deviceId = DEVICES[deviceName];
   if (!deviceId) {
     return res.status(503).json({ error: 'Manca l’ID Tuya per questo dispositivo' });
   }
