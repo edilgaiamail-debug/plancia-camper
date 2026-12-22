@@ -1,130 +1,51 @@
-<!DOCTYPE html>
-<html lang="it">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!doctype html>
+<html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Plancia Adria">
 <title>Plancia Camper Adria</title>
 <style>
-* { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,Helvetica,Arial,sans-serif; }
-body { background:#242622; color:#252525; width:100vw; height:100vh; height:100dvh; overflow:hidden; display:flex; justify-content:center; align-items:center; }
-#dashboard { position:relative; width:100%; height:100%; max-width:1024px; max-height:768px; background:#242622 url('camper.png') center/99% 99% no-repeat; }
-#dashboard::before { content:"ADRIA 1989  ·  PLANCIA DI BORDO"; position:absolute; top:2%; left:50%; transform:translateX(-50%); z-index:2; color:#343434; background:rgba(248,247,242,.88); border:1px solid rgba(80,80,80,.22); border-radius:20px; padding:6px 13px; font-size:11px; font-weight:800; letter-spacing:1.5px; white-space:nowrap; box-shadow:0 2px 8px rgba(0,0,0,.12); }
-.card { position:absolute; background:rgba(250,249,245,.94); color:#252525; border:1px solid rgba(70,70,70,.24); border-radius:10px; padding:9px 12px; box-shadow:0 3px 12px rgba(0,0,0,.16); min-width:170px; backdrop-filter:blur(3px); }
-.card-title { font-size:10px; text-transform:uppercase; letter-spacing:.9px; color:#55534d; margin-bottom:4px; font-weight:800; }
-.big-val { font-size:23px; font-weight:800; color:#252525; }
-.sub-val { font-size:11px; color:#555; margin-top:2px; }
-.green { color:#347447; }
-.yellow { color:#8a6b22; }
-.red { color:#a33b32; }
-#card-solar { top:7%; left:3%; }
-#card-solar2 { top:27%; left:3%; }
-#card-consumption24 { top:47%; left:3%; }
-#card-battery { top:17%; right:1.5%; min-width:190px; }
-#card-battery12 { top:43%; right:1.5%; min-width:190px; }
-#card-consumption12 { top:67%; right:1.5%; min-width:190px; }
-#card-sensor { top:67%; left:1.5%; right:auto; min-width:190px; cursor:pointer; }
-#card-status { bottom:14%; left:3%; }
-#plugs-bar { position:absolute; left:3%; right:3%; bottom:1.5%; z-index:5; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; padding:7px; background:rgba(35,38,34,.9); border:1px solid rgba(255,255,255,.2); border-radius:12px; box-shadow:0 3px 12px rgba(0,0,0,.22); }
-#plugs-bar .plug-card { padding:6px 5px; flex-direction:column; justify-content:center; text-align:center; gap:5px; }
-#plugs-bar .plug-name { font-size:10px; line-height:1.15; }
-#plugs-bar .plug-state { font-size:9px; margin-top:2px; }
-#plugs-bar .plug-toggle { min-width:48px; padding:6px 9px; font-size:10px; }
-.plug-card { background:rgba(250,249,245,.97); color:#252525; border:1px solid rgba(70,70,70,.25); border-radius:9px; padding:8px 10px; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.plug-name { color:#252525; font-size:12px; font-weight:750; }
-.plug-state { color:#666; font-size:10px; margin-top:3px; }
-.plug-toggle { border:1px solid #777; border-radius:7px; padding:8px 10px; min-width:58px; color:#fff; font-size:11px; font-weight:800; background:#555; }
-.plug-toggle.on { background:#39764a; border-color:#39764a; }
-.plug-toggle:disabled { opacity:.45; }
-#plug-note { color:#555; font-size:11px; margin-top:14px; }
-#plugs-panel { display:none; position:absolute; inset:0; z-index:20; padding:22px; background:rgba(239,238,232,.98); color:#252525; overflow-y:auto; }
-#plugs-panel.open { display:block; }
-#plugs-panel h2 { color:#292929; font-size:20px; margin:4px 0 6px; }
-#plugs-panel .panel-subtitle { color:#666; font-size:12px; margin-bottom:16px; }
-#btn-plugs, #btn-close-plugs { background:#4d514b; color:#fff; border:0; border-radius:9px; padding:11px 14px; font-size:13px; font-weight:800; box-shadow:0 2px 7px rgba(0,0,0,.15); }
-#btn-close-plugs { background:#666; margin-bottom:14px; }
-#btn-plugs { position:absolute; bottom:4%; right:3%; }
-@media (max-width:600px) {
-  #dashboard { background-size:99% 99%; background-position:center center; }
-  #dashboard::before { top:1.5%; font-size:9px; padding:5px 10px; }
-  .card { min-width:0; width:46%; padding:7px 8px; border-radius:8px; }
-  .card-title { font-size:8px; letter-spacing:.5px; }
-  .big-val { font-size:19px; }
-  .sub-val { font-size:9px; }
-  #card-solar { top:7%; left:2%; }
-  #card-solar2 { top:7%; left:auto; right:2%; }
-  #card-consumption24 { top:20%; left:auto; right:2%; }
-  #card-battery { top:auto; bottom:14%; left:2%; right:auto; }
-  #card-battery12 { top:auto; bottom:14%; right:1%; }
-  #card-battery { bottom:34%; }
-  #card-battery12 { bottom:34%; }
-  #card-sensor { top:33%; right:2%; left:auto; }
-  #card-consumption12 { top:47%; right:2%; left:auto; }
-  #card-status { bottom:22%; left:2%; width:96%; }
-  #plugs-bar { left:2%; right:2%; bottom:1%; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:5px; }
-  #plugs-bar .plug-card { padding:5px 3px; gap:3px; }
-  #plugs-bar .plug-name { font-size:9px; }
-  #plugs-bar .plug-state { font-size:8px; }
-  #plugs-bar .plug-toggle { min-width:44px; padding:5px 8px; font-size:10px; }
-}
-</style>
-</head>
-<body>
-<div id="dashboard">
-  <div class="card" id="card-solar">
-    <div class="card-title">Solare 505W (100/30)</div>
-    <div class="big-val yellow" id="solar-w">-- W</div>
-    <div class="sub-val" id="solar-state">In attesa dati...</div>
-  </div>
-  <div class="card" id="card-solar2">
-    <div class="card-title">Solare 150w (100/20) </div>
-    <div class="big-val yellow" id="solar2-w">-- W</div>
-    <div class="sub-val" id="solar2-state">In attesa dati...</div>
-  </div>
-  <div class="card" id="card-consumption24">
-    <div class="card-title">Consumi linea 24V</div>
-    <div class="big-val yellow" id="consumption24-w">-- W</div>
-    <div class="sub-val" id="consumption24-state">In attesa dati...</div>
-  </div>
-  <div class="card" id="card-battery">
-    <div class="card-title">Batteria 24V 200Ah</div>
-    <div class="big-val green" id="batt-soc">-- %</div>
-    <div class="sub-val" id="batt-v">--.- V | --.- A</div>
-    <div class="sub-val" id="batt-w">Potenza: -- W</div>
-  </div>
-  <div class="card" id="card-battery12">
-    <div class="card-title">Batteria 12V 100Ah</div>
-    <div class="big-val green" id="batt12-soc">-- %</div>
-    <div class="sub-val" id="batt12-v">--.- V | --.- A</div>
-    <div class="sub-val" id="batt12-w">Potenza: -- W</div>
-  </div>
-  <div class="card" id="card-consumption12">
-    <div class="card-title">Consumi linea 12V</div>
-    <div class="big-val yellow" id="consumption12-w">-- W</div>
-    <div class="sub-val" id="consumption12-state">In attesa dati...</div>
-  </div>
-  <div class="card" id="card-sensor" onclick="loadSensor(true)" title="Tocca per verificare il sensore">
-    <div class="card-title">Locale batteria Adria</div>
-    <div class="big-val" id="sensor-temp">--.- °C</div>
-    <div class="sub-val" id="sensor-humidity">Umidità: -- %</div>
-    <div class="sub-val" id="sensor-state">Tocca per collegare il sensore</div>
-  </div>
-  <div class="card" id="card-status">
-    <div class="card-title">Victron GlobalLink</div>
-    <div class="sub-val" id="last-update">Connessione a VRM...</div>
-  </div>
-
-  <div id="plugs-bar" aria-label="Comandi prese LSC">
-    <div class="plug-card"><div><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Verifica...</div></div><button class="plug-toggle" id="btn-boiler" disabled onclick="togglePlug('boiler')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">Victron 24/12</div><div class="plug-state" id="state-victron2412">Verifica...</div></div><button class="plug-toggle" id="btn-victron2412" disabled onclick="togglePlug('victron2412')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">Victron 12/10</div><div class="plug-state" id="state-victron1210">Verifica...</div></div><button class="plug-toggle" id="btn-victron1210" disabled onclick="togglePlug('victron1210')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">220</div><div class="plug-state" id="state-mains220">Verifica...</div></div><button class="plug-toggle" id="btn-mains220" disabled onclick="togglePlug('mains220')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">Fossibot charger</div><div class="plug-state" id="state-fossibot">Verifica...</div></div><button class="plug-toggle" id="btn-fossibot" disabled onclick="togglePlug('fossibot')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">Frigorifero</div><div class="plug-state" id="state-fridge">Verifica...</div></div><button class="plug-toggle" id="btn-fridge" disabled onclick="togglePlug('fridge')">--</button></div>
-  </div>
-</div>
+:root{color-scheme:dark;--bg:#030a12;--panel:#0b1b2a;--line:#49677e;--text:#f2f7fc;--muted:#a9bdcc;--green:#42e875;--blue:#43c8f4;--yellow:#ffd35b}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#030a12;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body{display:flex;justify-content:center}#dashboard{width:min(100%,1280px);min-height:100vh;padding:12px;background:radial-gradient(ellipse at 50% 34%,#19364b 0,#091725 48%,#030810 100%);display:flex;flex-direction:column;gap:10px}
+header{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#152b3e,#07111d);box-shadow:0 4px 16px #0009}
+.brand{font-size:clamp(16px,2.1vw,27px);font-weight:900;letter-spacing:.5px}.brand b{color:#e44d55}.headmeta{display:flex;gap:14px;align-items:center;color:var(--muted);font-size:clamp(10px,1vw,13px)}.online{color:var(--green);font-weight:800}
+.main{display:grid;grid-template-columns:minmax(190px,23%) minmax(280px,1fr) minmax(190px,25%);gap:10px;flex:1;min-height:520px}
+.col{display:flex;flex-direction:column;gap:9px;min-width:0}.card{background:linear-gradient(145deg,rgba(19,40,58,.97),rgba(5,14,24,.98));border:1px solid var(--line);border-radius:13px;padding:11px;box-shadow:0 4px 14px #0008,inset 0 1px #ffffff12;min-width:0}
+.card-title{font-size:clamp(10px,1.08vw,14px);font-weight:850;color:#e3f0fa;margin-bottom:5px}.big-val{font-size:clamp(19px,2vw,27px);font-weight:900;line-height:1.15;color:var(--text)}.sub-val{font-size:clamp(9px,.9vw,12px);color:var(--muted);margin-top:4px;line-height:1.3}.green{color:var(--green)}.yellow{color:var(--yellow)}.blue{color:var(--blue)}.red{color:#ff7777}
+.center{display:flex;flex-direction:column;gap:9px;min-width:0}.camper-scene{flex:1;min-height:340px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#10243822,#07111d44),url('camper.png') center/contain no-repeat,radial-gradient(ellipse at 50% 90%,#29485c,#0a1724 70%);box-shadow:0 7px 22px #0009}.scene-caption{position:absolute;left:12px;bottom:10px;background:#06111ddd;border:1px solid #49657d;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800}
+.energy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.energy .card{text-align:center;padding:10px 5px}.energy .big-val{font-size:clamp(16px,1.8vw,23px)}
+#card-battery,#card-battery12{flex:1;min-height:120px}#card-battery .big-val,#card-battery12 .big-val{font-size:clamp(23px,2.4vw,32px)}
+#card-sensor{border-color:#39819b;cursor:pointer}#card-status{margin-top:auto}
+#plugs-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.plug-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:9px 5px;min-width:0;background:linear-gradient(145deg,#172e42,#08131f);border:1px solid #49657d;border-radius:11px}.plug-name{font-size:clamp(9px,1vw,12px);font-weight:800;line-height:1.15}.plug-state{font-size:9px;color:var(--muted);min-height:11px}.plug-toggle{border:1px solid #627789;border-radius:20px;padding:6px 12px;min-width:50px;color:#fff;font-size:10px;font-weight:900;background:#465665}.plug-toggle.on{background:#087d39;border-color:#24d65a}.plug-toggle:disabled{opacity:.55}
+.status-row{display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px solid #ffffff16;font-size:clamp(9px,.95vw,12px)}.status-row strong{color:var(--green)}
+@media(max-width:720px){#dashboard{padding:7px;gap:7px}.main{grid-template-columns:1fr 1fr;min-height:0;gap:7px}.col.left{grid-column:1;grid-row:1}.col.right{grid-column:2;grid-row:1}.center{grid-column:1/-1;grid-row:2;min-height:270px}.camper-scene{min-height:220px}.card{padding:8px}.card-title{font-size:10px}.big-val{font-size:19px}.sub-val{font-size:9px}#card-battery,#card-battery12{min-height:112px}.energy .big-val{font-size:16px}#plugs-bar{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.plug-card{min-height:76px;padding:6px 3px}.plug-name{font-size:9px}.headmeta{gap:7px}.brand{font-size:15px}}
+@media(max-width:380px){.brand{font-size:13px}.headmeta{font-size:9px}.main{gap:5px}.card{padding:6px}.big-val{font-size:17px}}
+</style></head><body><div id="dashboard">
+<header><div class="brand"><b>ADRIA</b> · Plancia Camper Adria</div><div class="headmeta"><span class="online">● VRM</span><span id="clock">--:--</span></div></header>
+<div class="main">
+<section class="col left">
+<div class="card" id="card-sensor" onclick="loadSensor(true)" title="Tocca per aggiornare il sensore"><div class="card-title">◉ HOM-iO T1-3S</div><div class="big-val" id="sensor-temp">--.- °C</div><div class="sub-val" id="sensor-humidity">Umidità: -- %</div><div class="sub-val" id="sensor-state">Sensore: in attesa di verifica</div></div>
+<div class="card" id="card-solar"><div class="card-title">☀ Solare 24 V · MPPT 100/30</div><div class="big-val yellow" id="solar-w">-- W</div><div class="sub-val" id="solar-state">In attesa dati VRM</div></div>
+<div class="card" id="card-consumption24"><div class="card-title">⚡ Consumi linea 24 V</div><div class="big-val blue" id="consumption24-w">-- W</div><div class="sub-val" id="consumption24-state">In attesa dati VRM</div></div>
+<div class="card" id="card-solar2"><div class="card-title">☀ Solare 12 V · MPPT 100/20</div><div class="big-val yellow" id="solar2-w">-- W</div><div class="sub-val" id="solar2-state">In attesa dati VRM</div></div>
+<div class="card" id="card-consumption12"><div class="card-title">⚡ Consumi linea 12 V</div><div class="big-val blue" id="consumption12-w">-- W</div><div class="sub-val" id="consumption12-state">In attesa dati VRM</div></div>
+</section>
+<section class="center"><div class="camper-scene"><div class="scene-caption">ADRIA 89 · IMPIANTO DI BORDO</div></div>
+</section>
+<section class="col right">
+<div class="card" id="card-battery"><div class="card-title">▣ Batteria servizi 24 V</div><div class="big-val green" id="batt-soc">-- %</div><div class="sub-val" id="batt-v">--.- V | --.- A</div><div class="sub-val" id="batt-w">Potenza: -- W</div></div>
+<div class="card" id="card-battery12"><div class="card-title">▣ Batteria servizi 12 V</div><div class="big-val green" id="batt12-soc">-- %</div><div class="sub-val" id="batt12-v">--.- V | --.- A</div><div class="sub-val" id="batt12-w">Potenza: -- W</div></div>
+<div class="card" id="card-status"><div class="card-title">◉ VRM Victron</div><div class="big-val green">Online / dati in aggiornamento</div><div class="sub-val">ID impianto: 1051087</div><div class="sub-val" id="last-update">Connessione a VRM...</div></div>
+</section></div>
+<section class="card"><div class="card-title">⌁ Prese e dispositivi LSC / Smart Life · 6</div><div id="plugs-bar">
+<div class="plug-card"><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Verifica...</div><button class="plug-toggle" id="btn-boiler" disabled onclick="togglePlug('boiler')">--</button></div>
+<div class="plug-card"><div class="plug-name">Victron 24/12</div><div class="plug-state" id="state-victron2412">Verifica...</div><button class="plug-toggle" id="btn-victron2412" disabled onclick="togglePlug('victron2412')">--</button></div>
+<div class="plug-card"><div class="plug-name">Victron 12/10</div><div class="plug-state" id="state-victron1210">Verifica...</div><button class="plug-toggle" id="btn-victron1210" disabled onclick="togglePlug('victron1210')">--</button></div>
+<div class="plug-card"><div class="plug-name">Linea 230 V</div><div class="plug-state" id="state-mains220">Verifica...</div><button class="plug-toggle" id="btn-mains220" disabled onclick="togglePlug('mains220')">--</button></div>
+<div class="plug-card"><div class="plug-name">Carica Fossibot</div><div class="plug-state" id="state-fossibot">Verifica...</div><button class="plug-toggle" id="btn-fossibot" disabled onclick="togglePlug('fossibot')">--</button></div>
+<div class="plug-card"><div class="plug-name">Frigorifero</div><div class="plug-state" id="state-fridge">Verifica...</div><button class="plug-toggle" id="btn-fridge" disabled onclick="togglePlug('fridge')">--</button></div>
+</div></section></div>
 <script>
 function getPlanciaKey() {
   var key = sessionStorage.getItem('planciaApiKey');
@@ -374,5 +295,4 @@ window.onload = function() {
   setInterval(function() { loadSensor(false); }, 30000);
 };
 </script>
-</body>
-</html>
+</body></html>

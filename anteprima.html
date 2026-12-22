@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plancia Adria">
+<title>Plancia Camper Adria – Anteprima</title>
+<style>
+:root{color-scheme:dark;--bg:#030a12;--panel:#0b1b2a;--line:#49677e;--text:#f2f7fc;--muted:#a9bdcc;--green:#42e875;--blue:#43c8f4;--yellow:#ffd35b}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#030a12;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body{display:flex;justify-content:center}#dashboard{width:min(100%,1280px);min-height:100vh;padding:12px;background:radial-gradient(ellipse at 50% 34%,#19364b 0,#091725 48%,#030810 100%);display:flex;flex-direction:column;gap:10px}
+header{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#152b3e,#07111d);box-shadow:0 4px 16px #0009}
+.brand{font-size:clamp(16px,2.1vw,27px);font-weight:900;letter-spacing:.5px}.brand b{color:#e44d55}.headmeta{display:flex;gap:14px;align-items:center;color:var(--muted);font-size:clamp(10px,1vw,13px)}.online{color:var(--green);font-weight:800}
+.main{display:grid;grid-template-columns:minmax(190px,23%) minmax(280px,1fr) minmax(190px,25%);gap:10px;flex:1;min-height:520px}
+.col{display:flex;flex-direction:column;gap:9px;min-width:0}.card{background:linear-gradient(145deg,rgba(19,40,58,.97),rgba(5,14,24,.98));border:1px solid var(--line);border-radius:13px;padding:11px;box-shadow:0 4px 14px #0008,inset 0 1px #ffffff12;min-width:0}
+.card-title{font-size:clamp(10px,1.08vw,14px);font-weight:850;color:#e3f0fa;margin-bottom:5px}.big-val{font-size:clamp(19px,2vw,27px);font-weight:900;line-height:1.15;color:var(--text)}.sub-val{font-size:clamp(9px,.9vw,12px);color:var(--muted);margin-top:4px;line-height:1.3}.green{color:var(--green)}.yellow{color:var(--yellow)}.blue{color:var(--blue)}.red{color:#ff7777}
+.center{display:flex;flex-direction:column;gap:9px;min-width:0}.camper-scene{flex:1;min-height:260px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#10243822,#07111d44),url('camper.png') center/contain no-repeat,radial-gradient(ellipse at 50% 90%,#29485c,#0a1724 70%);box-shadow:0 7px 22px #0009}.scene-caption{position:absolute;left:12px;bottom:10px;background:#06111ddd;border:1px solid #49657d;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800}
+.energy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.energy .card{text-align:center;padding:10px 5px}.energy .big-val{font-size:clamp(16px,1.8vw,23px)}
+#card-battery,#card-battery12{flex:1;min-height:120px}#card-battery .big-val,#card-battery12 .big-val{font-size:clamp(23px,2.4vw,32px)}
+#card-sensor{border-color:#39819b;cursor:pointer}#card-status{margin-top:auto}
+#plugs-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.plug-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:9px 5px;min-width:0;background:linear-gradient(145deg,#172e42,#08131f);border:1px solid #49657d;border-radius:11px}.plug-name{font-size:clamp(9px,1vw,12px);font-weight:800;line-height:1.15}.plug-state{font-size:9px;color:var(--muted);min-height:11px}.plug-toggle{border:1px solid #627789;border-radius:20px;padding:6px 12px;min-width:50px;color:#fff;font-size:10px;font-weight:900;background:#465665}.plug-toggle.on{background:#087d39;border-color:#24d65a}.plug-toggle:disabled{opacity:.55}
+.status-row{display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px solid #ffffff16;font-size:clamp(9px,.95vw,12px)}.status-row strong{color:var(--green)}
+@media(max-width:720px){#dashboard{padding:7px;gap:7px}.main{grid-template-columns:1fr 1fr;min-height:0;gap:7px}.col.left{grid-column:1;grid-row:1}.col.right{grid-column:2;grid-row:1}.center{grid-column:1/-1;grid-row:2;min-height:330px}.camper-scene{min-height:220px}.card{padding:8px}.card-title{font-size:10px}.big-val{font-size:19px}.sub-val{font-size:9px}#card-battery,#card-battery12{min-height:112px}.energy .big-val{font-size:16px}#plugs-bar{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.plug-card{min-height:76px;padding:6px 3px}.plug-name{font-size:9px}.headmeta{gap:7px}.brand{font-size:15px}}
+@media(max-width:380px){.brand{font-size:13px}.headmeta{font-size:9px}.main{gap:5px}.card{padding:6px}.big-val{font-size:17px}}
+</style></head><body><div id="dashboard">
+<header><div class="brand"><b>ADRIA</b> · Plancia Camper Adria</div><div class="headmeta"><span class="online">● VRM</span><span id="clock">--:--</span></div></header>
+<div class="main">
+<section class="col left">
+<div class="card" id="card-sensor" onclick="loadSensor(true)" title="Tocca per aggiornare il sensore"><div class="card-title">◉ HOM-iO T1-3S</div><div class="big-val" id="sensor-temp">--.- °C</div><div class="sub-val" id="sensor-humidity">Umidità: -- %</div><div class="sub-val" id="sensor-state">Sensore: in attesa di verifica</div></div>
+<div class="card" id="card-solar"><div class="card-title">☀ Solare 24 V · MPPT 100/30</div><div class="big-val yellow" id="solar-w">-- W</div><div class="sub-val" id="solar-state">In attesa dati VRM</div></div>
+<div class="card" id="card-consumption24"><div class="card-title">⚡ Consumi linea 24 V</div><div class="big-val blue" id="consumption24-w">-- W</div><div class="sub-val" id="consumption24-state">In attesa dati VRM</div></div>
+<div class="card" id="card-solar2"><div class="card-title">☀ Solare 12 V · MPPT 100/20</div><div class="big-val yellow" id="solar2-w">-- W</div><div class="sub-val" id="solar2-state">In attesa dati VRM</div></div>
+<div class="card" id="card-consumption12"><div class="card-title">⚡ Consumi linea 12 V</div><div class="big-val blue" id="consumption12-w">-- W</div><div class="sub-val" id="consumption12-state">In attesa dati VRM</div></div>
+</section>
+<section class="center"><div class="camper-scene"><div class="scene-caption">ADRIA 89 · IMPIANTO DI BORDO</div></div>
+<div class="energy"><div class="card"><div class="card-title">Produzione solare</div><div class="big-val green" id="production-total">-- W</div></div><div class="card"><div class="card-title">Prelievo netto</div><div class="big-val yellow" id="consumption-total">-- W</div></div><div class="card"><div class="card-title">Bilancio</div><div class="big-val blue" id="energy-balance">-- W</div></div></div></section>
+<section class="col right">
+<div class="card" id="card-battery"><div class="card-title">▣ Batteria servizi 24 V</div><div class="big-val green" id="batt-soc">-- %</div><div class="sub-val" id="batt-v">--.- V | --.- A</div><div class="sub-val" id="batt-w">Potenza: -- W</div></div>
+<div class="card" id="card-battery12"><div class="card-title">▣ Batteria servizi 12 V</div><div class="big-val green" id="batt12-soc">-- %</div><div class="sub-val" id="batt12-v">--.- V | --.- A</div><div class="sub-val" id="batt12-w">Potenza: -- W</div></div>
+<div class="card" id="card-status"><div class="card-title">◉ VRM Victron</div><div class="big-val green">Online / dati in aggiornamento</div><div class="sub-val">ID impianto: 1051087</div><div class="sub-val" id="last-update">Connessione a VRM...</div></div>
+</section></div>
+<section class="card"><div class="card-title">⌁ Prese e dispositivi LSC / Smart Life · 6</div><div id="plugs-bar">
+<div class="plug-card"><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Verifica...</div><button class="plug-toggle" id="btn-boiler" disabled onclick="togglePlug('boiler')">--</button></div>
+<div class="plug-card"><div class="plug-name">Victron 24/12</div><div class="plug-state" id="state-victron2412">Verifica...</div><button class="plug-toggle" id="btn-victron2412" disabled onclick="togglePlug('victron2412')">--</button></div>
+<div class="plug-card"><div class="plug-name">Victron 12/10</div><div class="plug-state" id="state-victron1210">Verifica...</div><button class="plug-toggle" id="btn-victron1210" disabled onclick="togglePlug('victron1210')">--</button></div>
+<div class="plug-card"><div class="plug-name">Linea 230 V</div><div class="plug-state" id="state-mains220">Verifica...</div><button class="plug-toggle" id="btn-mains220" disabled onclick="togglePlug('mains220')">--</button></div>
+<div class="plug-card"><div class="plug-name">Carica Fossibot</div><div class="plug-state" id="state-fossibot">Verifica...</div><button class="plug-toggle" id="btn-fossibot" disabled onclick="togglePlug('fossibot')">--</button></div>
+<div class="plug-card"><div class="plug-name">Frigorifero</div><div class="plug-state" id="state-fridge">Verifica...</div><button class="plug-toggle" id="btn-fridge" disabled onclick="togglePlug('fridge')">--</button></div>
+</div></section></div>
+<script>
+function getPlanciaKey() {
+  var key = sessionStorage.getItem('planciaApiKey');
+  if (!key) {
+    key = window.prompt('Inserisci il codice privato per comandare le prese LSC:');
+    if (!key || !key.trim()) return null;
+    key = key.trim();
+    sessionStorage.setItem('planciaApiKey', key);
+  }
+  return key;
+}
+function openPlugs() {
+  if (!getPlanciaKey()) return;
+  loadPlugs();
+}
+function closePlugs() {}
+
+function findValue(records, codes, instanceId) {
+  if (!records) return null;
+  for (var key in records) {
+    if (records.hasOwnProperty(key)) {
+      var item = records[key];
+      if (instanceId !== undefined && item.instance !== undefined && parseInt(item.instance, 10) !== instanceId) {
+        continue;
+      }
+      for (var i = 0; i < codes.length; i++) {
+        if (item.code === codes[i] && item.rawValue !== undefined) return parseFloat(item.rawValue);
+      }
+    }
+  }
+  return null;
+}
+
+function updateBatteryCard(soc, volt, curr, socId, vId, wId) {
+  if (soc !== null) {
+    var socEl = document.getElementById(socId);
+    socEl.innerHTML = soc.toFixed(1) + ' %';
+    socEl.className = 'big-val ' + (soc > 40 ? 'green' : (soc > 20 ? 'yellow' : 'red'));
+  }
+  if (volt !== null && curr !== null) {
+    document.getElementById(vId).innerHTML = volt.toFixed(2) + ' V | ' + (curr >= 0 ? '+' : '') + curr.toFixed(1) + ' A';
+    var wattBatt = volt * curr;
+    document.getElementById(wId).innerHTML = 'Potenza: ' + (wattBatt >= 0 ? '+' : '') + wattBatt.toFixed(0) + ' W';
+  } else if (volt !== null) {
+    document.getElementById(vId).innerHTML = volt.toFixed(2) + ' V';
+  }
+}
+
+function fetchVRM() {
+  document.getElementById('last-update').innerHTML = 'Aggiornamento...';
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', '/api/vrm', true);
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState === 4) {
+      if (xhr.status === 200) {
+        try {
+          var data = JSON.parse(xhr.responseText);
+          var recs = data.records;
+
+          // Batteria principale 24V 200Ah (istanza 100)
+          var soc24 = findValue(recs, ['bs', 'SOC'], 100);
+          var volt24 = findValue(recs, ['bv', 'V'], 100);
+          var curr24 = findValue(recs, ['bc', 'I'], 100);
+          updateBatteryCard(soc24, volt24, curr24, 'batt-soc', 'batt-v', 'batt-w');
+
+          // Prelievo netto istantaneo dalla batteria della linea 24V.
+          if (volt24 !== null && curr24 !== null) {
+            var netPower24 = volt24 * curr24;
+            var draw24 = curr24 < 0 ? Math.abs(netPower24) : 0;
+            document.getElementById('consumption24-w').innerHTML = draw24.toFixed(0) + ' W';
+            document.getElementById('consumption24-state').innerHTML =
+              curr24 < -0.1 ? 'Prelievo dalla batteria' :
+              curr24 > 0.1 ? 'Batteria in ricarica' : 'Nessun prelievo netto';
+          }
+
+          // Batteria servizi 12V 95Ah (istanza 103)
+          var soc12 = findValue(recs, ['bs', 'SOC'], 103);
+          var volt12 = findValue(recs, ['bv', 'V'], 103);
+          var curr12 = findValue(recs, ['bc', 'I'], 103);
+          updateBatteryCard(soc12, volt12, curr12, 'batt12-soc', 'batt12-v', 'batt12-w');
+
+          // Prelievo netto istantaneo dalla batteria della linea 12V.
+          if (volt12 !== null && curr12 !== null) {
+            var netPower12 = volt12 * curr12;
+            var draw12 = curr12 < 0 ? Math.abs(netPower12) : 0;
+            document.getElementById('consumption12-w').innerHTML = draw12.toFixed(0) + ' W';
+            document.getElementById('consumption12-state').innerHTML =
+              curr12 < -0.1 ? 'Prelievo dalla batteria' :
+              curr12 > 0.1 ? 'Batteria in ricarica' : 'Nessun prelievo netto';
+          }
+
+          // Solare 1: MPPT 100/30 (istanza 101)
+          var solarW = findValue(recs, ['P', 'ScW', 'pvy'], 101);
+          if (solarW !== null) {
+            document.getElementById('solar-w').innerHTML = solarW.toFixed(0) + ' W';
+            document.getElementById('solar-state').innerHTML = solarW > 5 ? 'In ricarica solare' : 'Standby / Notte';
+          }
+
+          // Solare 2: MPPT 100/20 (istanza 102)
+          var solar2W = findValue(recs, ['P', 'ScW', 'pvy'], 102);
+          if (solar2W !== null) {
+            document.getElementById('solar2-w').innerHTML = solar2W.toFixed(0) + ' W';
+            document.getElementById('solar2-state').innerHTML = solar2W > 5 ? 'In ricarica solare' : 'Standby / Notte';
+          }
+
+          var now = new Date();
+          document.getElementById('last-update').innerHTML = 'Aggiornato alle ' + ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2);
+        } catch (e) { document.getElementById('last-update').innerHTML = 'Errore lettura dati'; }
+      } else { document.getElementById('last-update').innerHTML = 'Errore Server (' + xhr.status + ')'; }
+    }
+  };
+  xhr.send();
+}
+
+function sensorValue(item) {
+  if (!item || item.value === undefined || item.value === null) return null;
+  var value = Number(item.value);
+  if (!Number.isFinite(value)) return null;
+  return Math.abs(value) >= 100 ? value / 10 : value;
+}
+function loadSensor(force) {
+  var accessKey = sessionStorage.getItem('planciaApiKey');
+  if (!accessKey && force) accessKey = getPlanciaKey();
+  if (!accessKey) {
+    document.getElementById('sensor-state').textContent = 'Tocca per inserire il codice LSC';
+    return;
+  }
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', '/api/tuya-sensor', true);
+  xhr.setRequestHeader('x-plancia-key', accessKey);
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+    if (xhr.status === 200) {
+      try {
+        var data = JSON.parse(xhr.responseText);
+        var status = data.status || [];
+        var tempItem = status.find(function(x) { return /temp|temperature/i.test(x.code || ''); });
+        var humItem = status.find(function(x) { return /humid/i.test(x.code || ''); });
+        var temp = sensorValue(tempItem);
+        var humidity = sensorValue(humItem);
+        if (temp !== null) document.getElementById('sensor-temp').textContent = temp.toFixed(1) + ' °C';
+        if (humidity !== null) document.getElementById('sensor-humidity').textContent = 'Umidità: ' + humidity.toFixed(0) + ' %';
+        if (temp !== null || humidity !== null) {
+          document.getElementById('sensor-state').textContent = 'Aggiornato alle ' + new Date().toLocaleTimeString('it-IT', {hour:'2-digit',minute:'2-digit'});
+        } else {
+          var codes = status.map(function(x) { return x.code; }).filter(Boolean).join(', ');
+          document.getElementById('sensor-state').textContent = codes ? 'Codici ricevuti: ' + codes : 'Nessun dato dal sensore';
+        }
+      } catch(e) {
+        document.getElementById('sensor-state').textContent = 'Errore lettura sensore';
+      }
+    } else {
+      var msg = 'Errore sensore (' + xhr.status + ')';
+      try { msg = JSON.parse(xhr.responseText).error || msg; } catch(e) {}
+      if (xhr.status === 401) {
+        sessionStorage.removeItem('planciaApiKey');
+        msg = 'Codice errato: tocca per riprovare';
+      }
+      document.getElementById('sensor-state').textContent = msg;
+    }
+  };
+  xhr.send();
+}
+
+var plugNames = ['boiler','victron2412','victron1210','mains220','fossibot','fridge'];
+function setPlug(name, on) {
+  var btn = document.getElementById('btn-' + name);
+  btn.disabled = false;
+  btn.textContent = on ? 'ON' : 'OFF';
+  btn.className = 'plug-toggle' + (on ? ' on' : '');
+  document.getElementById('state-' + name).textContent = on ? 'Accesa' : 'Spenta';
+  btn.dataset.on = on ? 'true' : 'false';
+}
+function loadPlugs() {
+  var accessKey = sessionStorage.getItem('planciaApiKey');
+  if (!accessKey) return;
+  plugNames.forEach(function(name) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/tuya?device=' + encodeURIComponent(name), true);
+    xhr.setRequestHeader('x-plancia-key', accessKey);
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status === 200) {
+        try {
+          var data = JSON.parse(xhr.responseText);
+          if (typeof data.on === 'boolean') setPlug(name, data.on);
+          else document.getElementById('state-' + name).textContent = 'Stato non disponibile';
+        } catch(e) { document.getElementById('state-' + name).textContent = 'Errore lettura'; }
+      } else {
+        var msg = 'Da configurare';
+        try { msg = JSON.parse(xhr.responseText).error || msg; } catch(e) {}
+        if (xhr.status === 401) {
+          sessionStorage.removeItem('planciaApiKey');
+          msg = 'Codice errato: riapri Prese LSC';
+        }
+        document.getElementById('state-' + name).textContent = msg;
+      }
+    };
+    xhr.send();
+  });
+}
+function togglePlug(name) {
+  if (!sessionStorage.getItem('planciaApiKey')) {
+    if (!getPlanciaKey()) return;
+    loadPlugs();
+    document.getElementById('state-' + name).textContent = 'Codice salvato: verifica e tocca ancora';
+    return;
+  }
+  var btn = document.getElementById('btn-' + name);
+  var next = btn.dataset.on !== 'true';
+  btn.disabled = true;
+  btn.textContent = '...';
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/tuya', true);
+  xhr.setRequestHeader('Content-Type', 'application/json');
+  xhr.setRequestHeader('x-plancia-key', sessionStorage.getItem('planciaApiKey') || '');
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+    if (xhr.status === 200) {
+      try {
+        var data = JSON.parse(xhr.responseText);
+        if (typeof data.on === 'boolean') setPlug(name, data.on);
+        else { btn.disabled = false; btn.textContent = '??'; }
+      } catch(e) { btn.disabled = false; btn.textContent = '??'; }
+    } else {
+      btn.disabled = false;
+      btn.textContent = btn.dataset.on === 'true' ? 'ON' : 'OFF';
+      if (xhr.status === 401) sessionStorage.removeItem('planciaApiKey');
+      document.getElementById('state-' + name).textContent = xhr.status === 401 ? 'Codice errato: riapri Prese LSC' : 'Comando non riuscito';
+    }
+  };
+  xhr.send(JSON.stringify({device:name,on:next}));
+}
+
+window.onload = function() {
+  fetchVRM();
+  plugNames.forEach(function(name) {
+    var btn = document.getElementById('btn-' + name);
+    btn.disabled = false;
+    btn.textContent = 'ACCEDI';
+    document.getElementById('state-' + name).textContent = 'Tocca per inserire codice';
+  });
+  loadPlugs();
+  loadSensor(false);
+  setInterval(fetchVRM, 30000);
+  setInterval(loadPlugs, 30000);
+  setInterval(function() { loadSensor(false); }, 30000);
+};
+</script>
+</body></html>
