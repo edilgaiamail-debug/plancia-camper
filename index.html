@@ -7,7 +7,7 @@
 <style>
 :root{color-scheme:dark;--bg:#030a12;--panel:#0b1b2a;--line:#49677e;--text:#f2f7fc;--muted:#a9bdcc;--green:#42e875;--blue:#43c8f4;--yellow:#ffd35b}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#030a12;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-body{display:flex;justify-content:center;overflow:hidden}#dashboard{width:min(100%,1440px);height:100svh;min-height:620px;padding:10px;background:radial-gradient(ellipse at 50% 34%,#19364b 0,#091725 48%,#030810 100%);display:grid;grid-template-rows:54px minmax(0,1fr) 132px;gap:9px}
+body{display:flex;justify-content:center;overflow:hidden}#dashboard{width:min(100%,1440px);height:100svh;min-height:620px;padding:10px;background:radial-gradient(ellipse at 50% 34%,#19364b 0,#091725 48%,#030810 100%);display:grid;grid-template-rows:54px minmax(0,1fr) 220px;gap:9px}
 header{min-height:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#152b3e,#07111d);box-shadow:0 4px 16px #0009}
 .brand{font-size:clamp(16px,2.1vw,27px);font-weight:900;letter-spacing:.5px}.brand b{color:#e44d55}.headmeta{display:flex;gap:14px;align-items:center;color:var(--muted);font-size:clamp(10px,1vw,13px)}.online{color:var(--green);font-weight:800}
 .main{display:grid;grid-template-columns:minmax(205px,23%) minmax(280px,1fr) minmax(210px,25%);gap:9px;min-height:0;overflow:hidden}
@@ -19,10 +19,11 @@ header{min-height:0;display:flex;align-items:center;justify-content:space-betwee
 #card-sensor{border-color:#39819b;cursor:pointer}#card-status{margin-top:0}
 #plugs-panel{min-height:0;overflow:hidden;padding:8px 10px}#plugs-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;height:calc(100% - 23px)}.plug-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:5px;min-width:0;background:linear-gradient(145deg,#172e42,#08131f);border:1px solid #49657d;border-radius:11px}.plug-name{font-size:clamp(9px,1vw,12px);font-weight:800;line-height:1.15}.plug-state{font-size:9px;color:var(--muted);min-height:10px}.plug-toggle{border:1px solid #627789;border-radius:20px;padding:5px 11px;min-width:50px;color:#fff;font-size:10px;font-weight:900;background:#465665}.plug-toggle.on{background:#087d39;border-color:#24d65a}.plug-toggle:disabled{opacity:.55}
 .status-row{display:flex;justify-content:space-between;gap:8px;padding:5px 2px;border-bottom:1px solid #ffffff16;font-size:clamp(9px,.95vw,12px)}.status-row strong{color:var(--green)}
-@media(max-width:850px){body{overflow:auto}#dashboard{height:auto;min-height:100svh;grid-template-rows:52px auto auto;overflow:visible;padding:7px;gap:7px}.main{grid-template-columns:1fr 1fr;grid-template-rows:auto 160px;overflow:visible;align-content:start}.col.left{grid-column:1;grid-row:1}.col.right{grid-column:2;grid-row:1}.center{grid-column:1/-1;grid-row:2;height:160px;min-height:160px;align-self:start}.camper-scene{height:160px;min-height:160px}.card{padding:8px}.card-title{font-size:10px}.big-val{font-size:18px}.sub-val{font-size:9px}#card-battery,#card-battery12{min-height:100px}#plugs-panel{min-height:150px}#plugs-bar{grid-template-columns:repeat(3,minmax(0,1fr));height:auto}.plug-card{min-height:68px;padding:6px 3px}.plug-name{font-size:9px}.headmeta{gap:7px}.brand{font-size:15px}}
+.center-stack{display:grid;grid-template-rows:minmax(0,1fr) 92px;gap:8px;width:100%;height:100%;min-height:0}.energy-card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#13283a,#050e18);padding:7px 10px}.energy-values{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.energy-values>div{display:flex;flex-direction:column;gap:3px;border-right:1px solid #ffffff25}.energy-values>div:last-child{border:0}.energy-values small{font-size:10px;color:var(--muted)}.energy-values strong{font-size:clamp(16px,1.8vw,23px)}.bottom-row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(230px,1fr);gap:9px;min-height:0}#plugs-panel{min-height:0;overflow:hidden;padding:8px 10px}#plugs-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;height:calc(100% - 23px)}#system-status{min-height:0;padding:8px 12px}.plug-toggle{cursor:pointer}
+@media(max-width:850px){body{overflow:auto}#dashboard{height:auto;min-height:100svh;grid-template-rows:52px auto auto;overflow:visible;padding:7px;gap:7px}.bottom-row{grid-template-columns:1fr;grid-template-rows:auto auto}.center-stack{grid-template-rows:160px auto}.energy-card{min-height:82px}.main{grid-template-columns:1fr 1fr;grid-template-rows:auto 160px;overflow:visible;align-content:start}.col.left{grid-column:1;grid-row:1}.col.right{grid-column:2;grid-row:1}.center{grid-column:1/-1;grid-row:2;height:160px;min-height:160px;align-self:start}.camper-scene{height:160px;min-height:160px}.card{padding:8px}.card-title{font-size:10px}.big-val{font-size:18px}.sub-val{font-size:9px}#card-battery,#card-battery12{min-height:100px}#plugs-panel{min-height:150px}#plugs-bar{grid-template-columns:repeat(3,minmax(0,1fr));height:auto}.plug-card{min-height:68px;padding:6px 3px}.plug-name{font-size:9px}.headmeta{gap:7px}.brand{font-size:15px}}
 @media(max-width:380px){.brand{font-size:13px}.headmeta{font-size:9px}.main{gap:5px}.card{padding:6px}.big-val{font-size:16px}}
 </style></head><body><div id="dashboard">
-<header><div class="brand"><b>ADRIA</b> · Plancia Camper Adria</div><div class="headmeta"><span class="online">● VRM</span><span id="clock">--:--</span></div></header>
+<header><div class="brand"><b>ADRIA</b> · Plancia Camper Adria</div><div class="headmeta"><span style="color:#42e875;font-size:20px">●</span><span class="online">VRM ✓</span><span id="clock">--:--</span></div></header>
 <div class="main">
 <section class="col left">
 <div class="card" id="card-sensor" onclick="loadSensor(true)" title="Tocca per aggiornare il sensore"><div class="card-title">◉ HOM-iO T1-3S</div><div class="big-val" id="sensor-temp">--.- °C</div><div class="sub-val" id="sensor-humidity">Umidità: -- %</div><div class="sub-val" id="sensor-state">Sensore: in attesa di verifica</div></div>
@@ -31,13 +32,13 @@ header{min-height:0;display:flex;align-items:center;justify-content:space-betwee
 <div class="card" id="card-solar2"><div class="card-title">☀ Solare 12 V · MPPT 100/20</div><div class="big-val yellow" id="solar2-w">-- W</div><div class="sub-val" id="solar2-state">In attesa dati VRM</div></div>
 <div class="card" id="card-consumption12"><div class="card-title">⚡ Consumi linea 12 V</div><div class="big-val blue" id="consumption12-w">-- W</div><div class="sub-val" id="consumption12-state">In attesa dati VRM</div></div>
 </section>
-<section class="center"><div class="camper-scene camper-photo"><div class="scene-caption">ADRIA 89 · IMPIANTO DI BORDO</div></div></section>
+<section class="center"><div class="center-stack"><div class="camper-scene camper-photo"><div class="scene-caption">ADRIA 89 · IMPIANTO DI BORDO</div></div><div class="energy-card"><div class="card-title">⚡ Bilancio Energetico</div><div class="energy-values"><div><small>Produzione totale</small><strong class="green" id="production-total">-- W</strong></div><div><small>Consumo totale</small><strong class="yellow" id="consumption-total">-- W</strong></div><div><small>Bilancio</small><strong class="blue" id="energy-balance">-- W</strong></div></div></div></div></section>
 <section class="col right">
 <div class="card" id="card-battery"><div class="card-title">▣ Batteria servizi 24 V</div><div class="big-val green" id="batt-soc">-- %</div><div class="sub-val" id="batt-v">--.- V | --.- A</div><div class="sub-val" id="batt-w">Potenza: -- W</div></div>
 <div class="card" id="card-battery12"><div class="card-title">▣ Batteria servizi 12 V</div><div class="big-val green" id="batt12-soc">-- %</div><div class="sub-val" id="batt12-v">--.- V | --.- A</div><div class="sub-val" id="batt12-w">Potenza: -- W</div></div>
 <div class="card" id="card-status"><div class="card-title">◉ VRM Victron</div><div class="big-val green">Online / dati in aggiornamento</div><div class="sub-val">ID impianto: 1051087</div><div class="sub-val" id="last-update">Connessione a VRM...</div></div>
 </section></div>
-<section class="card" id="plugs-panel"><div class="card-title">⌁ Prese e dispositivi LSC / Smart Life · 6</div><div id="plugs-bar">
+<section class="card" id="plugs-panel"><div class="card-title">⌁ Prese LSC / Smart Life (6)</div><div id="plugs-bar">
 <div class="plug-card"><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Verifica...</div><button class="plug-toggle" id="btn-boiler" disabled onclick="togglePlug('boiler')">--</button></div>
 <div class="plug-card"><div class="plug-name">Victron 24/12</div><div class="plug-state" id="state-victron2412">Verifica...</div><button class="plug-toggle" id="btn-victron2412" disabled onclick="togglePlug('victron2412')">--</button></div>
 <div class="plug-card"><div class="plug-name">Victron 12/10</div><div class="plug-state" id="state-victron1210">Verifica...</div><button class="plug-toggle" id="btn-victron1210" disabled onclick="togglePlug('victron1210')">--</button></div>
@@ -150,6 +151,16 @@ function fetchVRM() {
             document.getElementById('solar2-state').innerHTML = solar2W > 5 ? 'In ricarica solare' : 'Standby / Notte';
           }
 
+          var p24 = solarW !== null ? solarW : 0;
+          var p12 = solar2W !== null ? solar2W : 0;
+          var c24 = parseFloat(document.getElementById('consumption24-w').textContent) || 0;
+          var c12 = parseFloat(document.getElementById('consumption12-w').textContent) || 0;
+          var production = p24 + p12, consumption = c24 + c12;
+          document.getElementById('production-total').textContent = production.toFixed(0) + ' W';
+          document.getElementById('consumption-total').textContent = consumption.toFixed(0) + ' W';
+          var balance = production - consumption;
+          document.getElementById('energy-balance').textContent = (balance > 0 ? '+' : '') + balance.toFixed(0) + ' W';
+          document.getElementById('energy-balance').className = balance >= 0 ? 'green' : 'red';
           var now = new Date();
           document.getElementById('last-update').innerHTML = 'Aggiornato alle ' + ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2);
         } catch (e) { document.getElementById('last-update').innerHTML = 'Errore lettura dati'; }
@@ -187,7 +198,7 @@ function loadSensor(force) {
         var humidity = sensorValue(humItem);
         if (temp !== null) document.getElementById('sensor-temp').textContent = temp.toFixed(1) + ' °C';
         if (humidity !== null) document.getElementById('sensor-humidity').textContent = 'Umidità: ' + humidity.toFixed(0) + ' %';
-        if (temp !== null || humidity !== null) {
+        if (temp !== null || humidity !== null) { document.getElementById('sensor-status').textContent = 'Online';
           document.getElementById('sensor-state').textContent = 'Aggiornato alle ' + new Date().toLocaleTimeString('it-IT', {hour:'2-digit',minute:'2-digit'});
         } else {
           var codes = status.map(function(x) { return x.code; }).filter(Boolean).join(', ');
@@ -230,7 +241,7 @@ function loadPlugs() {
       if (xhr.status === 200) {
         try {
           var data = JSON.parse(xhr.responseText);
-          if (typeof data.on === 'boolean') setPlug(name, data.on);
+          if (typeof data.on === 'boolean') { setPlug(name, data.on); document.getElementById('plug-status').textContent = 'Connesse (6/6)'; }
           else document.getElementById('state-' + name).textContent = 'Stato non disponibile';
         } catch(e) { document.getElementById('state-' + name).textContent = 'Errore lettura'; }
       } else {
