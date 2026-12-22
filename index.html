@@ -255,7 +255,6 @@ function togglePlug(name) {
   if (!sessionStorage.getItem('planciaApiKey')) {
     if (!getPlanciaKey()) return;
     loadPlugs();
-    document.getElementById('plug-note')?.textContent;
     document.getElementById('state-' + name).textContent = 'Codice salvato: verifica e tocca ancora';
     return;
   }
