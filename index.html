@@ -95,7 +95,21 @@ body { background: #101926; color: #fff; width: 100vw; height: 100vh; overflow: 
   </div>
 </div>
 <script>
-function openPlugs() { document.getElementById('plugs-panel').classList.add('open'); loadPlugs(); }
+function getPlanciaKey() {
+  var key = sessionStorage.getItem('planciaApiKey');
+  if (!key) {
+    key = window.prompt('Inserisci il codice privato per comandare le prese LSC:');
+    if (!key || !key.trim()) return null;
+    key = key.trim();
+    sessionStorage.setItem('planciaApiKey', key);
+  }
+  return key;
+}
+function openPlugs() {
+  if (!getPlanciaKey()) return;
+  document.getElementById('plugs-panel').classList.add('open');
+  loadPlugs();
+}
 function closePlugs() { document.getElementById('plugs-panel').classList.remove('open'); }
 
 function findValue(records, codes, instanceId) {
@@ -185,9 +199,12 @@ function setPlug(name, on) {
   btn.dataset.on = on ? 'true' : 'false';
 }
 function loadPlugs() {
+  var accessKey = sessionStorage.getItem('planciaApiKey');
+  if (!accessKey) return;
   plugNames.forEach(function(name) {
     var xhr = new XMLHttpRequest();
     xhr.open('GET', '/api/tuya?device=' + encodeURIComponent(name), true);
+    xhr.setRequestHeader('x-plancia-key', accessKey);
     xhr.onreadystatechange = function() {
       if (xhr.readyState !== 4) return;
       if (xhr.status === 200) {
@@ -199,6 +216,10 @@ function loadPlugs() {
       } else {
         var msg = 'Da configurare';
         try { msg = JSON.parse(xhr.responseText).error || msg; } catch(e) {}
+        if (xhr.status === 401) {
+          sessionStorage.removeItem('planciaApiKey');
+          msg = 'Codice errato: riapri Prese LSC';
+        }
         document.getElementById('state-' + name).textContent = msg;
       }
     };
@@ -213,6 +234,7 @@ function togglePlug(name) {
   var xhr = new XMLHttpRequest();
   xhr.open('POST', '/api/tuya', true);
   xhr.setRequestHeader('Content-Type', 'application/json');
+  xhr.setRequestHeader('x-plancia-key', sessionStorage.getItem('planciaApiKey') || '');
   xhr.onreadystatechange = function() {
     if (xhr.readyState !== 4) return;
     if (xhr.status === 200) {
@@ -224,7 +246,8 @@ function togglePlug(name) {
     } else {
       btn.disabled = false;
       btn.textContent = btn.dataset.on === 'true' ? 'ON' : 'OFF';
-      document.getElementById('state-' + name).textContent = 'Comando non riuscito';
+      if (xhr.status === 401) sessionStorage.removeItem('planciaApiKey');
+      document.getElementById('state-' + name).textContent = xhr.status === 401 ? 'Codice errato: riapri Prese LSC' : 'Comando non riuscito';
     }
   };
   xhr.send(JSON.stringify({device:name,on:next}));
