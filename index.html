@@ -25,6 +25,7 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
 #card-battery { top:17%; right:1.5%; min-width:190px; }
 #card-battery12 { top:43%; right:1.5%; min-width:190px; }
 #card-consumption12 { top:67%; right:1.5%; min-width:190px; }
+#card-sensor { top:77%; right:1.5%; min-width:190px; cursor:pointer; }
 #card-status { bottom:14%; left:3%; }
 #plugs-bar { position:absolute; left:3%; right:3%; bottom:1.5%; z-index:5; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; padding:7px; background:rgba(35,38,34,.9); border:1px solid rgba(255,255,255,.2); border-radius:12px; box-shadow:0 3px 12px rgba(0,0,0,.22); }
 #plugs-bar .plug-card { padding:6px 5px; flex-direction:column; justify-content:center; text-align:center; gap:5px; }
@@ -60,6 +61,7 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
   #card-battery { bottom:34%; }
   #card-battery12 { bottom:34%; }
   #card-consumption12 { top:33%; right:2%; left:auto; }
+  #card-sensor { top:47%; right:2%; left:auto; }
   #card-status { bottom:22%; left:2%; width:96%; }
   #plugs-bar { left:2%; right:2%; bottom:1%; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:5px; }
   #plugs-bar .plug-card { padding:5px 3px; gap:3px; }
@@ -102,6 +104,12 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
     <div class="card-title">Consumi linea 12V</div>
     <div class="big-val yellow" id="consumption12-w">-- W</div>
     <div class="sub-val" id="consumption12-state">In attesa dati...</div>
+  </div>
+  <div class="card" id="card-sensor" onclick="loadSensor(true)" title="Tocca per verificare il sensore">
+    <div class="card-title">Locale batteria Adria</div>
+    <div class="big-val" id="sensor-temp">--.- °C</div>
+    <div class="sub-val" id="sensor-humidity">Umidità: -- %</div>
+    <div class="sub-val" id="sensor-state">Tocca per collegare il sensore</div>
   </div>
   <div class="card" id="card-status">
     <div class="card-title">Victron GlobalLink</div>
@@ -231,6 +239,56 @@ function fetchVRM() {
   xhr.send();
 }
 
+function sensorValue(item) {
+  if (!item || item.value === undefined || item.value === null) return null;
+  var value = Number(item.value);
+  if (!Number.isFinite(value)) return null;
+  return Math.abs(value) >= 100 ? value / 10 : value;
+}
+function loadSensor(force) {
+  var accessKey = sessionStorage.getItem('planciaApiKey');
+  if (!accessKey && force) accessKey = getPlanciaKey();
+  if (!accessKey) {
+    document.getElementById('sensor-state').textContent = 'Tocca per inserire il codice LSC';
+    return;
+  }
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', '/api/tuya-sensor', true);
+  xhr.setRequestHeader('x-plancia-key', accessKey);
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+    if (xhr.status === 200) {
+      try {
+        var data = JSON.parse(xhr.responseText);
+        var status = data.status || [];
+        var tempItem = status.find(function(x) { return /temp|temperature/i.test(x.code || ''); });
+        var humItem = status.find(function(x) { return /humid/i.test(x.code || ''); });
+        var temp = sensorValue(tempItem);
+        var humidity = sensorValue(humItem);
+        if (temp !== null) document.getElementById('sensor-temp').textContent = temp.toFixed(1) + ' °C';
+        if (humidity !== null) document.getElementById('sensor-humidity').textContent = 'Umidità: ' + humidity.toFixed(0) + ' %';
+        if (temp !== null || humidity !== null) {
+          document.getElementById('sensor-state').textContent = 'Aggiornato alle ' + new Date().toLocaleTimeString('it-IT', {hour:'2-digit',minute:'2-digit'});
+        } else {
+          var codes = status.map(function(x) { return x.code; }).filter(Boolean).join(', ');
+          document.getElementById('sensor-state').textContent = codes ? 'Codici ricevuti: ' + codes : 'Nessun dato dal sensore';
+        }
+      } catch(e) {
+        document.getElementById('sensor-state').textContent = 'Errore lettura sensore';
+      }
+    } else {
+      var msg = 'Errore sensore (' + xhr.status + ')';
+      try { msg = JSON.parse(xhr.responseText).error || msg; } catch(e) {}
+      if (xhr.status === 401) {
+        sessionStorage.removeItem('planciaApiKey');
+        msg = 'Codice errato: tocca per riprovare';
+      }
+      document.getElementById('sensor-state').textContent = msg;
+    }
+  };
+  xhr.send();
+}
+
 var plugNames = ['boiler','victron2412','victron1210','mains220','fossibot','fridge'];
 function setPlug(name, on) {
   var btn = document.getElementById('btn-' + name);
@@ -310,8 +368,10 @@ window.onload = function() {
     document.getElementById('state-' + name).textContent = 'Tocca per inserire codice';
   });
   loadPlugs();
+  loadSensor(false);
   setInterval(fetchVRM, 30000);
   setInterval(loadPlugs, 30000);
+  setInterval(function() { loadSensor(false); }, 30000);
 };
 </script>
 </body>
