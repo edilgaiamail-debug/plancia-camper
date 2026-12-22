@@ -204,9 +204,52 @@ body{background:#0b1420;color:#e8f1fa}
 #bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
 #btn-plugs{display:none}
 @media(max-width:600px){#dashboard{background:radial-gradient(ellipse at 50% 48%,#1c2d42 0%,#101a29 55%,#09111c 100%) !important}#camper-illustration{top:51%;width:78%;max-width:420px}#bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.nav-btn{font-size:8px;padding:9px 1px}#card-status{bottom:13%}}
+</style>
+<style id="layout-adria-correction">
+body{background:#07111e!important;color:#f4f8ff!important}
+#dashboard{max-width:none!important;max-height:none!important;width:100vw!important;height:100dvh!important;position:relative;overflow:hidden!important;background:radial-gradient(ellipse at 50% 46%,#102b45 0%,#071321 72%)!important}
+#dashboard::before{content:"PLANCIA CAMPER ADRIA"!important;top:2%;left:50%;font-size:clamp(11px,2.4vw,16px)!important;letter-spacing:1.8px!important;color:#f4f8ff!important;background:rgba(5,16,29,.82)!important;border:1px solid rgba(80,177,255,.55)!important;border-radius:14px!important;padding:8px 18px!important}
+#camper-illustration{z-index:1!important;left:50%!important;top:51%!important;transform:translate(-50%,-50%)!important;width:min(56vw,650px)!important;max-width:none!important;height:auto!important;filter:drop-shadow(0 12px 20px rgba(0,0,0,.55))!important}
+.card{z-index:3!important;min-width:0!important;background:linear-gradient(145deg,rgba(8,25,43,.96),rgba(7,17,31,.96))!important;color:#f5f8ff!important;border:1.5px solid rgba(70,170,255,.65)!important;border-radius:16px!important;padding:12px 14px!important;box-shadow:0 0 16px rgba(20,130,220,.13),inset 0 0 14px rgba(25,112,180,.08)!important}
+.card-title{color:#d9eaff!important;font-size:clamp(9px,1.1vw,12px)!important;letter-spacing:.5px!important}.big-val{color:#fff!important;font-size:clamp(20px,2.3vw,30px)!important}.sub-val{color:#b6cce0!important}
+#card-solar,#card-solar2{top:9%;left:3%;width:21%;border-color:#ffc928!important}#card-solar2{left:26%}
+#card-battery{top:9%;right:26%;width:21%;border-color:#43e879!important}#card-battery12{top:9%;right:3%;width:21%;border-color:#28c9ff!important}
+#card-status{bottom:12%;left:3%;width:25%}#btn-plugs{display:none!important}
+#bottom-nav{z-index:12!important;left:1.5%!important;right:1.5%!important;bottom:1%!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important}
+.nav-btn{background:rgba(8,25,43,.97)!important;color:#d9eaff!important;border:1px solid rgba(80,170,245,.45)!important;border-radius:12px!important;padding:12px 3px!important;font-size:clamp(8px,1vw,12px)!important}
+.nav-btn.active{background:linear-gradient(145deg,#0879d1,#16a4f5)!important;color:white!important;box-shadow:0 0 15px rgba(0,145,255,.45)!important}
+#detail-panel,#plugs-panel{z-index:30!important;background:rgba(5,15,28,.985)!important;color:#f3f8ff!important}
+#detail-panel h2,#plugs-panel h2{color:#fff!important}.detail-card,.plug-card{background:linear-gradient(145deg,#102b45,#091a2c)!important;color:#fff!important;border:1px solid rgba(80,170,245,.4)!important}
+.detail-label,.plug-name{color:#eaf5ff!important}.detail-value{color:#fff!important}.detail-note,.plug-state,#plug-note,#plugs-panel .panel-subtitle{color:#b4cbe0!important}
+.plug-toggle{background:#28516f!important;color:#fff!important}.plug-toggle.on{background:#16885c!important}#btn-close-plugs,#detail-back{background:#176ba8!important;color:white!important}
+@media(max-width:600px){
+ #dashboard::before{top:1.2%!important;padding:6px 12px!important;font-size:10px!important}
+ #camper-illustration{top:49%!important;width:94vw!important;max-width:none!important}
+ .card{width:47%!important;padding:8px 9px!important;border-radius:12px!important}
+ .card-title{font-size:8px!important;line-height:1.25}.big-val{font-size:19px!important}.sub-val{font-size:9px!important}
+ #card-solar{top:7%;left:2%;width:47%!important}#card-solar2{top:7%;left:auto;right:2%;width:47%!important}
+ #card-battery{top:23%;left:2%;right:auto;width:47%!important}#card-battery12{top:23%;right:2%;width:47%!important}
+ #card-status{bottom:11%;left:2%;width:46%!important}
+ #bottom-nav{bottom:1%!important;gap:3px!important}.nav-btn{font-size:8px!important;padding:9px 1px!important;border-radius:8px!important}
+ #plugs-panel{padding:14px!important}#card-plugs{grid-template-columns:1fr 1fr!important;gap:8px!important}
+ .plug-card{padding:9px 7px!important}.plug-name{font-size:10px!important}.plug-toggle{min-width:48px!important;padding:7px 8px!important;font-size:10px!important}
+}
 </style></head>
 <body>
-<div id="dashboard"><svg id="camper-illustration" viewBox="0 0 640 300" aria-label="Camper bianco vintage senza scritte"><ellipse cx="320" cy="265" rx="255" ry="19" fill="#020914" opacity=".55"/><path d="M92 218 L92 95 Q92 65 124 59 L410 59 Q438 59 455 82 L520 162 L544 162 L544 218 Z" fill="#f5f7f9" stroke="#8193a5" stroke-width="4"/><path d="M132 91 L245 91 L245 145 L132 145 Z M260 91 L380 91 L380 145 L260 145 Z M397 91 Q416 91 429 110 L461 158 L397 158 Z" fill="#315a78" stroke="#71889b" stroke-width="5"/><path d="M92 164 L520 164 L544 180 L544 218 L92 218 Z" fill="#e1e7ec" stroke="#8193a5" stroke-width="4"/><path d="M100 178 L530 178" stroke="#a9b7c4" stroke-width="3"/><rect x="91" y="205" width="453" height="14" rx="3" fill="#526477"/><circle cx="190" cy="222" r="37" fill="#101a26"/><circle cx="190" cy="222" r="20" fill="#aab7c4"/><circle cx="455" cy="222" r="37" fill="#101a26"/><circle cx="455" cy="222" r="20" fill="#aab7c4"/></svg>
+<div id="dashboard"><svg id="camper-illustration" viewBox="0 0 760 340" aria-label="Camper Adria bianco vintage">
+<ellipse cx="382" cy="300" rx="310" ry="20" fill="#020914" opacity=".65"/>
+<path d="M75 255 L75 125 Q75 92 112 82 L465 82 Q510 82 540 115 L650 205 L682 205 L682 255 Z" fill="#f7f8f8" stroke="#9eafbf" stroke-width="5"/>
+<path d="M112 113 L238 113 L238 183 L112 183 Z M255 113 L374 113 L374 183 L255 183 Z M397 113 L474 113 Q494 113 510 135 L548 190 L397 190 Z" fill="#17344d" stroke="#aab8c5" stroke-width="6"/>
+<path d="M540 132 L640 205 L682 205 L682 255 L540 255 Z" fill="#edf1f4" stroke="#9eafbf" stroke-width="4"/>
+<path d="M82 210 L662 210 L682 226 L682 255 L75 255 Z" fill="#e7ebef" stroke="#9eafbf" stroke-width="4"/>
+<path d="M90 229 L674 229" stroke="#91a2b1" stroke-width="5"/>
+<path d="M115 194 L375 194" stroke="#b8c5cf" stroke-width="3"/>
+<rect x="76" y="249" width="606" height="13" rx="4" fill="#33485c"/>
+<rect x="565" y="213" width="50" height="9" rx="3" fill="#f8d36a"/>
+<circle cx="208" cy="265" r="43" fill="#09121d"/><circle cx="208" cy="265" r="24" fill="#b7c3ce"/><circle cx="208" cy="265" r="10" fill="#56697a"/>
+<circle cx="568" cy="265" r="43" fill="#09121d"/><circle cx="568" cy="265" r="24" fill="#b7c3ce"/><circle cx="568" cy="265" r="10" fill="#56697a"/>
+<path d="M620 208 L660 208 L671 218 L620 218 Z" fill="#dce8f0"/>
+</svg>
 
 
   <div class="card" id="card-solar">
