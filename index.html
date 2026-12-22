@@ -23,7 +23,7 @@ body { background:#e9e8e3; color:#252525; width:100vw; height:100vh; height:100d
 #card-solar2 { top:27%; left:3%; }
 #card-battery { top:17%; right:3%; min-width:190px; }
 #card-battery12 { top:43%; right:3%; min-width:190px; }
-#card-status { bottom:4%; left:3%; }
+#card-status { bottom:10%; left:3%; }
 #card-plugs { position:static; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:18px; }
 .plug-card { background:rgba(250,249,245,.97); color:#252525; border:1px solid rgba(70,70,70,.25); border-radius:9px; padding:8px 10px; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .plug-name { color:#252525; font-size:12px; font-weight:750; }
@@ -38,7 +38,7 @@ body { background:#e9e8e3; color:#252525; width:100vw; height:100vh; height:100d
 #plugs-panel .panel-subtitle { color:#666; font-size:12px; margin-bottom:16px; }
 #btn-plugs, #btn-close-plugs { background:#4d514b; color:#fff; border:0; border-radius:9px; padding:11px 14px; font-size:13px; font-weight:800; box-shadow:0 2px 7px rgba(0,0,0,.15); }
 #btn-close-plugs { background:#666; margin-bottom:14px; }
-#btn-plugs { position:absolute; bottom:4%; right:3%; }
+#btn-plugs { position:absolute; bottom:10%; right:3%; }
 @media (max-width:600px) {
   #dashboard { background-size:100% auto; background-position:center 48%; }
   #dashboard::before { top:1.5%; font-size:9px; padding:5px 10px; }
@@ -50,8 +50,8 @@ body { background:#e9e8e3; color:#252525; width:100vw; height:100vh; height:100d
   #card-solar2 { top:7%; left:auto; right:2%; }
   #card-battery { top:auto; bottom:14%; left:2%; right:auto; }
   #card-battery12 { top:auto; bottom:14%; right:2%; }
-  #card-status { bottom:2%; left:2%; width:46%; }
-  #btn-plugs { bottom:2%; right:2%; padding:10px 12px; }
+  #card-status { bottom:8%; left:2%; width:46%; }
+  #btn-plugs { bottom:8%; right:2%; padding:10px 12px; }
   #card-plugs { grid-template-columns:1fr; gap:8px; }
   #plugs-panel { padding:16px; }
   .plug-card { padding:9px 10px; }
