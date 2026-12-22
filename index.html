@@ -135,32 +135,71 @@ body{background:#dce4eb;color:#17283a}
  .detail-value{font-size:21px}
 }
 
+
+/* Ripristino del concept moderno mostrato: blu notte e Adria originale */
+body{background:#0b1420;color:#e8f1fa}
+#dashboard{background:#101926 url('camper.png') center 53%/auto 74% no-repeat;max-width:1024px;max-height:768px;overflow:hidden}
+#dashboard::before{content:"PLANCIA ADRIA";top:2.2%;color:#74c0fc;background:rgba(16,25,38,.94);border:1px solid rgba(116,192,252,.34);border-radius:16px;padding:8px 18px;font-size:13px;letter-spacing:2px;box-shadow:0 5px 18px rgba(0,0,0,.35)}
+.card{background:linear-gradient(145deg,rgba(29,48,70,.97),rgba(20,34,53,.97));color:#edf6ff;border:1px solid rgba(116,192,252,.35);border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.32);backdrop-filter:blur(7px);min-width:0}
+.card-title{color:#74c0fc;font-size:10px;letter-spacing:1px}
+.big-val{color:#f2f7fc;font-size:25px}
+.sub-val{color:#a9bfd2;font-size:11px}
+.green{color:#61d6a5}.yellow{color:#ffd166}.red{color:#ff7777}
+#card-solar{top:12%;left:3%;width:21%;border-color:#fcc419}
+#card-solar2{top:12%;left:26%;width:21%;border-color:#fcc419}
+#card-battery{top:12%;right:26%;width:21%;border-color:#51cf66}
+#card-battery12{top:12%;right:3%;width:21%;border-color:#74c0fc}
+#card-status{bottom:12%;left:3%;background:rgba(20,34,53,.96)}
+#btn-plugs{position:absolute;bottom:12%;right:3%;background:linear-gradient(135deg,#1971c2,#339af0);color:#fff;border:1px solid rgba(116,192,252,.45);border-radius:12px;padding:12px 19px;font-size:12px;font-weight:850;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#bottom-nav{position:absolute;left:2%;right:2%;bottom:1.5%;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.nav-btn{border:1px solid rgba(116,192,252,.24);border-radius:11px;background:rgba(29,48,70,.96);color:#b9d8ef;padding:11px 5px;font-size:11px;font-weight:850;box-shadow:0 4px 14px rgba(0,0,0,.24)}
+.nav-btn.active{background:linear-gradient(135deg,#1971c2,#339af0);color:#fff;border-color:#74c0fc}
+#detail-panel{background:rgba(13,23,36,.985);color:#edf6ff}
+#detail-panel h2{color:#edf6ff}
+#detail-back{background:#24577f;color:white}
+.detail-card{background:linear-gradient(145deg,#1d3046,#142235);border:1px solid rgba(116,192,252,.25);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.detail-label{color:#74c0fc}
+.detail-value{color:#f2f7fc}
+.detail-note{color:#a9bfd2}
+#plugs-panel{background:rgba(13,23,36,.985);color:#edf6ff}
+#plugs-panel h2{color:#edf6ff}
+#plugs-panel .panel-subtitle{color:#a9bfd2}
+#btn-close-plugs{background:#24577f}
+.plug-card{background:linear-gradient(145deg,#1d3046,#142235);color:#edf6ff;border:1px solid rgba(116,192,252,.25);border-radius:12px}
+.plug-name{color:#edf6ff}
+.plug-state{color:#a9bfd2}
+.plug-toggle{background:#42627e;border:1px solid rgba(116,192,252,.25);border-radius:9px}
+.plug-toggle.on{background:#21865d;border-color:#21865d}
+#plug-note{color:#a9bfd2}
+@media(max-width:600px){
+ #dashboard{background-size:auto 48%;background-position:center 52%}
+ #dashboard::before{top:1.4%;font-size:11px;padding:6px 14px}
+ .card{width:47%;padding:8px 9px;border-radius:10px}
+ .card-title{font-size:8px;letter-spacing:.5px}
+ .big-val{font-size:19px}
+ .sub-val{font-size:9px}
+ #card-solar{top:8%;left:2%;width:47%}
+ #card-solar2{top:8%;left:auto;right:2%;width:47%}
+ #card-battery{top:24%;left:2%;right:auto;width:47%}
+ #card-battery12{top:24%;right:2%;width:47%}
+ #card-status{bottom:12%;left:2%;width:47%}
+ #btn-plugs{bottom:12%;right:2%;padding:10px 12px;font-size:10px}
+ #bottom-nav{bottom:1%;left:1.5%;right:1.5%;gap:4px}
+ .nav-btn{font-size:9px;padding:10px 2px;border-radius:8px}
+ #plugs-panel{padding:14px}
+ #card-plugs{grid-template-columns:1fr 1fr;gap:7px}
+ .plug-card{padding:8px 7px;gap:5px}
+ .plug-name{font-size:10px}
+ .plug-toggle{min-width:48px;padding:7px 8px;font-size:10px}
+ #detail-panel{padding:16px 12px 72px}
+ .detail-value{font-size:21px}
+}
+
 </style>
 </head>
 <body>
 <div id="dashboard">
 
-  <svg id="camper-illustration" viewBox="0 0 760 330" role="img" aria-label="Camper bianco senza scritte">
-    <defs>
-      <linearGradient id="vanBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dce5eb"/></linearGradient>
-      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8eb7cb"/><stop offset="1" stop-color="#294d66"/></linearGradient>
-    </defs>
-    <ellipse cx="378" cy="286" rx="300" ry="22" fill="#6c8292" opacity=".18"/>
-    <path d="M92 235 L104 125 Q110 84 158 70 L520 52 Q574 50 612 91 L672 171 L682 236 Q682 255 660 260 L112 260 Q88 257 92 235Z" fill="url(#vanBody)" stroke="#aab9c4" stroke-width="5"/>
-    <path d="M132 127 Q140 91 169 88 L330 79 L330 176 L118 176Z" fill="url(#glass)" stroke="#b6c6d0" stroke-width="7"/>
-    <path d="M350 78 L510 70 Q552 70 578 101 L625 176 L350 176Z" fill="url(#glass)" stroke="#b6c6d0" stroke-width="7"/>
-    <path d="M117 190 L649 190 L658 232 Q660 242 646 243 L123 243 Q107 242 110 228Z" fill="#f8fafb" stroke="#c3cfd7" stroke-width="3"/>
-    <path d="M340 65 L340 246" stroke="#c0ccd4" stroke-width="4"/>
-    <path d="M592 113 L625 165" stroke="#d7e0e6" stroke-width="5"/>
-    <rect x="134" y="199" width="56" height="9" rx="4" fill="#d2e0e8"/>
-    <rect x="600" y="198" width="34" height="10" rx="4" fill="#e7b66c"/>
-    <rect x="92" y="211" width="17" height="27" rx="5" fill="#e9b86c"/>
-    <rect x="661" y="211" width="17" height="27" rx="5" fill="#d96d62"/>
-    <path d="M160 257 L160 272 M612 257 L612 272" stroke="#aab9c4" stroke-width="7"/>
-    <circle cx="224" cy="260" r="39" fill="#253b4b"/><circle cx="224" cy="260" r="21" fill="#b9c7d0"/><circle cx="224" cy="260" r="9" fill="#6e8493"/>
-    <circle cx="554" cy="260" r="39" fill="#253b4b"/><circle cx="554" cy="260" r="21" fill="#b9c7d0"/><circle cx="554" cy="260" r="9" fill="#6e8493"/>
-    <path d="M102 183 L655 183" stroke="#8eb5c9" stroke-width="4" opacity=".8"/>
-  </svg>
 
   <div class="card" id="card-solar">
     <div class="card-title">Solare 505W (100/30)</div>
