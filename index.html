@@ -23,8 +23,12 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
 #card-solar2 { top:27%; left:3%; }
 #card-battery { top:17%; right:1.5%; min-width:190px; }
 #card-battery12 { top:43%; right:1.5%; min-width:190px; }
-#card-status { bottom:4%; left:3%; }
-#card-plugs { position:static; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:18px; }
+#card-status { bottom:14%; left:3%; }
+#plugs-bar { position:absolute; left:3%; right:3%; bottom:1.5%; z-index:5; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; padding:7px; background:rgba(35,38,34,.9); border:1px solid rgba(255,255,255,.2); border-radius:12px; box-shadow:0 3px 12px rgba(0,0,0,.22); }
+#plugs-bar .plug-card { padding:6px 5px; flex-direction:column; justify-content:center; text-align:center; gap:5px; }
+#plugs-bar .plug-name { font-size:10px; line-height:1.15; }
+#plugs-bar .plug-state { font-size:9px; margin-top:2px; }
+#plugs-bar .plug-toggle { min-width:48px; padding:6px 9px; font-size:10px; }
 .plug-card { background:rgba(250,249,245,.97); color:#252525; border:1px solid rgba(70,70,70,.25); border-radius:9px; padding:8px 10px; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .plug-name { color:#252525; font-size:12px; font-weight:750; }
 .plug-state { color:#666; font-size:10px; margin-top:3px; }
@@ -50,13 +54,14 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
   #card-solar2 { top:7%; left:auto; right:2%; }
   #card-battery { top:auto; bottom:14%; left:2%; right:auto; }
   #card-battery12 { top:auto; bottom:14%; right:1%; }
-  #card-status { bottom:2%; left:2%; width:46%; }
-  #btn-plugs { bottom:2%; right:2%; padding:10px 12px; }
-  #card-plugs { grid-template-columns:1fr; gap:8px; }
-  #plugs-panel { padding:16px; }
-  .plug-card { padding:9px 10px; }
-  .plug-name { font-size:12px; }
-  .plug-toggle { min-width:58px; padding:8px 10px; }
+  #card-battery { bottom:34%; }
+  #card-battery12 { bottom:34%; }
+  #card-status { bottom:22%; left:2%; width:96%; }
+  #plugs-bar { left:2%; right:2%; bottom:1%; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:5px; }
+  #plugs-bar .plug-card { padding:5px 3px; gap:3px; }
+  #plugs-bar .plug-name { font-size:9px; }
+  #plugs-bar .plug-state { font-size:8px; }
+  #plugs-bar .plug-toggle { min-width:44px; padding:5px 8px; font-size:10px; }
 }
 </style>
 </head>
@@ -89,20 +94,13 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
     <div class="sub-val" id="last-update">Connessione a VRM...</div>
   </div>
 
-  <button id="btn-plugs" onclick="openPlugs()">Prese LSC</button>
-  <div id="plugs-panel">
-    <button id="btn-close-plugs" onclick="closePlugs()">← Torna alla plancia</button>
-    <h2>Comandi prese LSC</h2>
-    <div class="panel-subtitle">Controllo delle sei prese del camper</div>
-  <div id="card-plugs">
-    <div class="plug-card"><div><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Da configurare</div></div><button class="plug-toggle" id="btn-boiler" disabled onclick="togglePlug('boiler')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">Victron 24/12</div><div class="plug-state" id="state-victron2412">Da configurare</div></div><button class="plug-toggle" id="btn-victron2412" disabled onclick="togglePlug('victron2412')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">Victron 12/10</div><div class="plug-state" id="state-victron1210">Da configurare</div></div><button class="plug-toggle" id="btn-victron1210" disabled onclick="togglePlug('victron1210')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">220</div><div class="plug-state" id="state-mains220">Da configurare</div></div><button class="plug-toggle" id="btn-mains220" disabled onclick="togglePlug('mains220')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">Fossibot charger</div><div class="plug-state" id="state-fossibot">Da configurare</div></div><button class="plug-toggle" id="btn-fossibot" disabled onclick="togglePlug('fossibot')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">Frigorifero</div><div class="plug-state" id="state-fridge">Da configurare</div></div><button class="plug-toggle" id="btn-fridge" disabled onclick="togglePlug('fridge')">--</button></div>
-  </div>
-  <div id="plug-note">Collegamento LSC: in attesa di configurazione.</div>
+  <div id="plugs-bar" aria-label="Comandi prese LSC">
+    <div class="plug-card"><div><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Verifica...</div></div><button class="plug-toggle" id="btn-boiler" disabled onclick="togglePlug('boiler')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">Victron 24/12</div><div class="plug-state" id="state-victron2412">Verifica...</div></div><button class="plug-toggle" id="btn-victron2412" disabled onclick="togglePlug('victron2412')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">Victron 12/10</div><div class="plug-state" id="state-victron1210">Verifica...</div></div><button class="plug-toggle" id="btn-victron1210" disabled onclick="togglePlug('victron1210')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">220</div><div class="plug-state" id="state-mains220">Verifica...</div></div><button class="plug-toggle" id="btn-mains220" disabled onclick="togglePlug('mains220')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">Fossibot charger</div><div class="plug-state" id="state-fossibot">Verifica...</div></div><button class="plug-toggle" id="btn-fossibot" disabled onclick="togglePlug('fossibot')">--</button></div>
+    <div class="plug-card"><div><div class="plug-name">Frigorifero</div><div class="plug-state" id="state-fridge">Verifica...</div></div><button class="plug-toggle" id="btn-fridge" disabled onclick="togglePlug('fridge')">--</button></div>
   </div>
 </div>
 <script>
@@ -238,6 +236,13 @@ function loadPlugs() {
   });
 }
 function togglePlug(name) {
+  if (!sessionStorage.getItem('planciaApiKey')) {
+    if (!getPlanciaKey()) return;
+    loadPlugs();
+    document.getElementById('plug-note')?.textContent;
+    document.getElementById('state-' + name).textContent = 'Codice salvato: verifica e tocca ancora';
+    return;
+  }
   var btn = document.getElementById('btn-' + name);
   var next = btn.dataset.on !== 'true';
   btn.disabled = true;
