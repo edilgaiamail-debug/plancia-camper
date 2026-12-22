@@ -65,6 +65,17 @@ module.exports = async function (req, res) {
     return res.status(405).json({ error: 'Metodo non consentito' });
   }
 
+  const expectedKey = process.env.PLANCIA_API_KEY;
+  const providedKey = req.headers && req.headers['x-plancia-key'];
+  if (!expectedKey) {
+    return res.status(503).json({ error: 'Manca PLANCIA_API_KEY nelle variabili Vercel' });
+  }
+  if (typeof providedKey !== 'string' ||
+      Buffer.byteLength(providedKey) !== Buffer.byteLength(expectedKey) ||
+      !crypto.timingSafeEqual(Buffer.from(providedKey), Buffer.from(expectedKey))) {
+    return res.status(401).json({ error: 'Codice di accesso non valido' });
+  }
+
   const required = ['TUYA_ACCESS_ID', 'TUYA_ACCESS_SECRET'];
   if (required.some((key) => !process.env[key])) {
     return res.status(503).json({ error: 'Configurazione Tuya non completata su Vercel' });
