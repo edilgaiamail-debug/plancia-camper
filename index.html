@@ -196,9 +196,17 @@ body{background:#0b1420;color:#e8f1fa}
 }
 
 </style>
-</head>
+<style>
+#dashboard{background:radial-gradient(ellipse at 50% 49%,#1d3046 0%,#101a29 52%,#09111c 100%) !important}
+#dashboard::before{content:"PLANCIA ADRIA" !important}
+#camper-illustration{position:absolute;z-index:1;left:50%;top:51%;transform:translate(-50%,-50%);width:48%;max-width:570px;filter:drop-shadow(0 18px 22px rgba(0,0,0,.48));pointer-events:none}
+#card-solar,#card-solar2,#card-battery,#card-battery12,#card-status,#btn-plugs{z-index:3}
+#bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+#btn-plugs{display:none}
+@media(max-width:600px){#dashboard{background:radial-gradient(ellipse at 50% 48%,#1c2d42 0%,#101a29 55%,#09111c 100%) !important}#camper-illustration{top:51%;width:78%;max-width:420px}#bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.nav-btn{font-size:8px;padding:9px 1px}#card-status{bottom:13%}}
+</style></head>
 <body>
-<div id="dashboard">
+<div id="dashboard"><svg id="camper-illustration" viewBox="0 0 640 300" aria-label="Camper bianco vintage senza scritte"><ellipse cx="320" cy="265" rx="255" ry="19" fill="#020914" opacity=".55"/><path d="M92 218 L92 95 Q92 65 124 59 L410 59 Q438 59 455 82 L520 162 L544 162 L544 218 Z" fill="#f5f7f9" stroke="#8193a5" stroke-width="4"/><path d="M132 91 L245 91 L245 145 L132 145 Z M260 91 L380 91 L380 145 L260 145 Z M397 91 Q416 91 429 110 L461 158 L397 158 Z" fill="#315a78" stroke="#71889b" stroke-width="5"/><path d="M92 164 L520 164 L544 180 L544 218 L92 218 Z" fill="#e1e7ec" stroke="#8193a5" stroke-width="4"/><path d="M100 178 L530 178" stroke="#a9b7c4" stroke-width="3"/><rect x="91" y="205" width="453" height="14" rx="3" fill="#526477"/><circle cx="190" cy="222" r="37" fill="#101a26"/><circle cx="190" cy="222" r="20" fill="#aab7c4"/><circle cx="455" cy="222" r="37" fill="#101a26"/><circle cx="455" cy="222" r="20" fill="#aab7c4"/></svg>
 
 
   <div class="card" id="card-solar">
@@ -235,6 +243,7 @@ body{background:#0b1420;color:#e8f1fa}
     <button class="nav-btn" data-tab="impianti" onclick="openTab('impianti')">IMPIANTI</button>
     <button class="nav-btn" data-tab="info" onclick="openTab('info')">INFO</button>
     <button class="nav-btn" data-tab="impostazioni" onclick="openTab('impostazioni')">IMPOST.</button>
+    <button class="nav-btn" data-tab="prese" onclick="openPlugs()">PRESE</button>
   </div>
   <div id="detail-panel">
     <button id="detail-back" onclick="openTab('home')">← Torna alla plancia</button>
@@ -300,6 +309,7 @@ function getPlanciaKey() {
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem('planciaApiKey24h') || 'null'); } catch (_) {}
   if (saved && saved.key && saved.expiresAt && Date.now() < saved.expiresAt) {
+    sessionStorage.setItem('planciaApiKey', saved.key);
     return saved.key;
   }
   localStorage.removeItem('planciaApiKey24h');
@@ -310,10 +320,12 @@ function getPlanciaKey() {
     key: key,
     expiresAt: Date.now() + 24 * 60 * 60 * 1000
   }));
+  sessionStorage.setItem('planciaApiKey', key);
   return key;
 }
 function openPlugs() {
   if (!getPlanciaKey()) return;
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.toggle('active', b.dataset.tab === 'prese');});
   document.getElementById('plugs-panel').classList.add('open');
   loadPlugs();
 }
