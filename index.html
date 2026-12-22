@@ -297,13 +297,19 @@ function syncDetailPanels() {
 }
 
 function getPlanciaKey() {
-  var key = sessionStorage.getItem('planciaApiKey');
-  if (!key) {
-    key = window.prompt('Inserisci il codice privato per comandare le prese LSC:');
-    if (!key || !key.trim()) return null;
-    key = key.trim();
-    sessionStorage.setItem('planciaApiKey', key);
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem('planciaApiKey24h') || 'null'); } catch (_) {}
+  if (saved && saved.key && saved.expiresAt && Date.now() < saved.expiresAt) {
+    return saved.key;
   }
+  localStorage.removeItem('planciaApiKey24h');
+  var key = window.prompt('Inserisci il codice per comandare le prese LSC (valido per 24 ore):');
+  if (!key || !key.trim()) return null;
+  key = key.trim();
+  localStorage.setItem('planciaApiKey24h', JSON.stringify({
+    key: key,
+    expiresAt: Date.now() + 24 * 60 * 60 * 1000
+  }));
   return key;
 }
 function openPlugs() {
