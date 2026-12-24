@@ -244,8 +244,8 @@ function sensorValue(item, kind) {
   // Tuya può restituire l'umidità già in percentuale (0-100)
   // oppure in decimi di percentuale (0-1000).
   if (kind === 'humidity') return value > 100 ? value / 10 : value;
-  // La temperatura Tuya del sensore è espressa in decimi di °C.
-  return Math.abs(value) > 50 ? value / 10 : value;
+  // La temperatura Tuya del sensore HOM-iO è espressa in decimi di °C.
+  return value / 10;
 }
 function loadSensor(force) {
   var accessKey = sessionStorage.getItem('planciaApiKey');
