@@ -237,10 +237,14 @@ function fetchVRM() {
   xhr.send();
 }
 
-function sensorValue(item) {
+function sensorValue(item, kind) {
   if (!item || item.value === undefined || item.value === null) return null;
   var value = Number(item.value);
   if (!Number.isFinite(value)) return null;
+  // Tuya può restituire l'umidità già in percentuale (0-100)
+  // oppure in decimi di percentuale (0-1000).
+  if (kind === 'humidity') return value > 100 ? value / 10 : value;
+  // La temperatura Tuya del sensore è espressa in decimi di °C.
   return Math.abs(value) > 50 ? value / 10 : value;
 }
 function loadSensor(force) {
@@ -261,8 +265,8 @@ function loadSensor(force) {
         var status = data.status || [];
         var tempItem = status.find(function(x) { return /temp|temperature/i.test(x.code || ''); });
         var humItem = status.find(function(x) { return /humid/i.test(x.code || ''); });
-        var temp = sensorValue(tempItem);
-        var humidity = sensorValue(humItem);
+        var temp = sensorValue(tempItem, 'temperature');
+        var humidity = sensorValue(humItem, 'humidity');
         if (temp !== null) document.getElementById('sensor-temp').textContent = temp.toFixed(1) + ' °C';
         if (humidity !== null) document.getElementById('sensor-humidity').textContent = 'Umidità: ' + humidity.toFixed(0) + ' %';
         if (temp !== null || humidity !== null) {
