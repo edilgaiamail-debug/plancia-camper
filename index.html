@@ -27,6 +27,7 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
 #card-consumption12 { top:47%; right:1.5%; min-width:190px; }
 #card-sensor { top:31%; left:3%; right:auto; bottom:auto; min-width:190px; cursor:pointer; }
 #card-water-temp { top:45%; left:3%; right:auto; min-width:190px; }
+#card-cell-temp { top:59%; left:3%; right:auto; min-width:190px; }
 #card-status { bottom:14%; left:3%; }
 #plugs-bar { position:absolute; left:3%; right:3%; bottom:1.5%; z-index:5; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; padding:7px; background:rgba(35,38,34,.9); border:1px solid rgba(255,255,255,.2); border-radius:12px; box-shadow:0 3px 12px rgba(0,0,0,.22); }
 #plugs-bar .plug-card { padding:6px 5px; flex-direction:column; justify-content:center; text-align:center; gap:5px; }
@@ -62,6 +63,7 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
   #card-consumption12 { top:62%; right:2%; left:auto; }
   #card-sensor { top:29%; bottom:auto; left:2%; right:auto; cursor:pointer; }
   #card-water-temp { top:45%; left:2%; right:auto; }
+  #card-cell-temp { top:57%; left:2%; right:auto; }
   #card-status { bottom:22%; left:2%; width:96%; }
   #plugs-bar { left:2%; right:2%; bottom:1%; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:5px; }
   #plugs-bar .plug-card { padding:5px 3px; gap:3px; }
@@ -114,7 +116,12 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
   <div class="card" id="card-water-temp">
     <div class="card-title">Temperatura boiler</div>
     <div class="big-val" id="water-temp">--.- °C</div>
-    <div class="sub-val" id="water-temp-state">Sensore acqua da collegare</div>
+    <div class="sub-val" id="water-temp-state">In attesa del sensore</div>
+  </div>
+  <div class="card" id="card-cell-temp">
+    <div class="card-title">Temperatura cellula</div>
+    <div class="big-val" id="cell-temp">--.- °C</div>
+    <div class="sub-val" id="cell-temp-state">In attesa del sensore</div>
   </div>
   <div class="card" id="card-status">
     <div class="card-title">Victron GlobalLink</div>
@@ -254,6 +261,67 @@ function sensorValue(item, kind) {
   // La temperatura Tuya del sensore HOM-iO è espressa in decimi di °C.
   return value / 10;
 }
+function loadThermostat() {
+  var accessKey = sessionStorage.getItem('planciaApiKey');
+  if (!accessKey) {
+    document.getElementById('water-temp-state').textContent = 'Codice LSC richiesto';
+    document.getElementById('cell-temp-state').textContent = 'Codice LSC richiesto';
+    return;
+  }
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', '/api/tuya-thermostat', true);
+  xhr.setRequestHeader('x-plancia-key', accessKey);
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+    if (xhr.status === 200) {
+      try {
+        var data = JSON.parse(xhr.responseText);
+        var status = data.status || [];
+        var temps = status.filter(function(item) {
+          return /temp|temperature/i.test(item.code || '') && item.value !== undefined && item.value !== null;
+        });
+        var boiler = null;
+        var cabin = null;
+        temps.forEach(function(item) {
+          var code = (item.code || '').toLowerCase();
+          if (/external|probe|out|boiler|temp2|temp_2|temperature_2|temp_current_2/.test(code)) boiler = item;
+          else if (!cabin) cabin = item;
+        });
+        // Se Tuya usa due codici temperatura generici, il primo è la cellula e il secondo la sonda boiler.
+        if (!boiler && temps.length > 1) boiler = temps[1];
+        function showTemp(item, valueId, stateId) {
+          if (!item) {
+            document.getElementById(stateId).textContent = 'Lettura non identificata';
+            return;
+          }
+          var value = Number(item.value);
+          if (!Number.isFinite(value)) return;
+          value = value / 10;
+          document.getElementById(valueId).textContent = value.toFixed(1) + ' °C';
+          document.getElementById(stateId).textContent = 'Aggiornato alle ' + new Date().toLocaleTimeString('it-IT', {hour:'2-digit',minute:'2-digit'});
+        }
+        showTemp(cabin, 'cell-temp', 'cell-temp-state');
+        showTemp(boiler, 'water-temp', 'water-temp-state');
+        if (!cabin && !boiler) {
+          var codes = status.map(function(x) { return x.code; }).filter(Boolean).join(', ');
+          document.getElementById('cell-temp-state').textContent = codes ? 'Codici: ' + codes : 'Nessuna temperatura ricevuta';
+          document.getElementById('water-temp-state').textContent = 'Verificare codici Tuya';
+        }
+      } catch(e) {
+        document.getElementById('water-temp-state').textContent = 'Errore lettura sensore';
+        document.getElementById('cell-temp-state').textContent = 'Errore lettura sensore';
+      }
+    } else {
+      var msg = 'Errore sensore (' + xhr.status + ')';
+      try { msg = JSON.parse(xhr.responseText).error || msg; } catch(e) {}
+      document.getElementById('water-temp-state').textContent = msg;
+      document.getElementById('cell-temp-state').textContent = msg;
+      if (xhr.status === 401) sessionStorage.removeItem('planciaApiKey');
+    }
+  };
+  xhr.send();
+}
+
 function loadSensor(force) {
   var accessKey = sessionStorage.getItem('planciaApiKey');
   if (!accessKey && force) accessKey = getPlanciaKey();
@@ -378,9 +446,11 @@ window.onload = function() {
   });
   loadPlugs();
   loadSensor(false);
+  loadThermostat();
   setInterval(fetchVRM, 30000);
   setInterval(loadPlugs, 30000);
   setInterval(function() { loadSensor(false); }, 30000);
+  setInterval(loadThermostat, 30000);
 };
 </script>
 </body>
