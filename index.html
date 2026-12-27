@@ -25,6 +25,13 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
 #card-solar .solar-illustration .gridline { stroke:#65bfff; stroke-width:1; opacity:.85; }
 #card-solar .solar-illustration .sun { fill:#ffc94a; stroke:#ffe29a; stroke-width:1; }
 #card-solar .solar-illustration .stand { fill:none; stroke:#9ab7ca; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+/* Illustrazioni coordinate per tutti i riquadri della plancia */
+.card-illustration { position:absolute; right:9px; top:50%; transform:translateY(-50%); width:43px; height:43px; overflow:visible; filter:drop-shadow(0 0 5px rgba(67,177,255,.22)); }
+.card-illustration .outline { fill:#102d45; stroke:#78cfff; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
+.card-illustration .detail { fill:none; stroke:#8bd7ff; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.card-illustration .accent { fill:#ffc94a; stroke:#ffe29a; stroke-width:1; }
+.card-illustration .green-accent { fill:#174d3c; stroke:#62df9a; stroke-width:1.8; }
+#card-solar2, #card-consumption24, #card-battery, #card-battery12, #card-consumption12, #card-sensor, #card-water-temp, #card-cell-temp, #card-status { padding-right:59px; }
 #card-solar2 { top:19%; left:3%; }
 #card-consumption24 { top:21%; left:auto; right:1.5%; min-width:190px; }
 #card-battery { top:7%; right:1.5%; min-width:190px; }
@@ -62,6 +69,8 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
   .sub-val { font-size:9px; }
   #card-solar { top:7%; left:2%; min-height:82px; padding-right:57px; }
   #card-solar .solar-illustration { right:6px; top:28px; width:43px; height:37px; }
+  .card-illustration { right:5px; width:32px; height:32px; }
+  #card-solar2, #card-consumption24, #card-battery, #card-battery12, #card-consumption12, #card-sensor, #card-water-temp, #card-cell-temp, #card-status { padding-right:43px; }
   #card-solar2 { top:18%; left:2%; right:auto; }
   #card-battery { top:29%; left:auto; right:2%; }
   #card-consumption24 { top:40%; left:auto; right:2%; }
@@ -94,49 +103,58 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
     <div class="sub-val" id="solar-state">In attesa dati...</div>
   </div>
   <div class="card" id="card-solar2">
+    <svg class="card-illustration" viewBox="0 0 48 48" aria-hidden="true"><circle class="accent" cx="36" cy="9" r="5"/><path class="detail" d="M5 18h31l5 18H1zM13 18l-2 18m10-18 1 18m10-18 3 18M3 27h35M17 36l-3 8m16-8 4 8M10 44h27"/></svg>
     <div class="card-title">Solare 150w (100/20) </div>
     <div class="big-val red" id="solar2-w">-- W</div>
     <div class="sub-val" id="solar2-state">In attesa dati...</div>
   </div>
   <div class="card" id="card-consumption24">
+    <svg class="card-illustration" viewBox="0 0 48 48" aria-hidden="true"><circle class="outline" cx="24" cy="24" r="19"/><path class="accent" d="M27 5 13 26h10l-2 17 15-23H25z"/></svg>
     <div class="card-title">Consumi linea 24V</div>
     <div class="big-val yellow" id="consumption24-w">-- W</div>
     <div class="sub-val" id="consumption24-state">In attesa dati...</div>
   </div>
   <div class="card" id="card-battery">
+    <svg class="card-illustration" viewBox="0 0 48 48" aria-hidden="true"><rect class="outline" x="5" y="12" width="38" height="29" rx="4"/><path class="detail" d="M16 8v4m16-4v4"/><path class="green-accent" d="M11 18h26v17H11z"/><path class="detail" d="M24 20v13m-6-6h12"/></svg>
     <div class="card-title">Batteria 24V 200Ah</div>
     <div class="big-val green" id="batt-soc">-- %</div>
     <div class="sub-val" id="batt-v">--.- V | --.- A</div>
     <div class="sub-val" id="batt-w">Potenza: -- W</div>
   </div>
   <div class="card" id="card-battery12">
+    <svg class="card-illustration" viewBox="0 0 48 48" aria-hidden="true"><rect class="outline" x="5" y="12" width="38" height="29" rx="4"/><path class="detail" d="M16 8v4m16-4v4"/><path class="green-accent" d="M11 18h26v17H11z"/><path class="detail" d="M18 26h12"/></svg>
     <div class="card-title">Batteria 12V 100Ah</div>
     <div class="big-val green" id="batt12-soc">-- %</div>
     <div class="sub-val" id="batt12-v">--.- V | --.- A</div>
     <div class="sub-val" id="batt12-w">Potenza: -- W</div>
   </div>
   <div class="card" id="card-consumption12">
+    <svg class="card-illustration" viewBox="0 0 48 48" aria-hidden="true"><circle class="outline" cx="24" cy="24" r="19"/><path class="accent" d="M27 5 13 26h10l-2 17 15-23H25z"/></svg>
     <div class="card-title">Consumi linea 12V</div>
     <div class="big-val green" id="consumption12-w">-- W</div>
     <div class="sub-val" id="consumption12-state">In attesa dati...</div>
   </div>
   <div class="card" id="card-sensor" onclick="loadSensor(true)" title="Tocca per verificare il sensore">
+    <svg class="card-illustration" viewBox="0 0 48 48" aria-hidden="true"><path class="outline" d="M19 8a5 5 0 0 1 10 0v19a10 10 0 1 1-10 0z"/><path class="detail" d="M24 13v20"/><circle class="accent" cx="24" cy="34" r="4"/><path class="detail" d="M35 13c4 3 6 7 6 11m-6-5c2 2 3 4 3 6"/></svg>
     <div class="card-title">Temperatura vano batterie 24V</div>
     <div class="big-val" id="sensor-temp">--.- °C</div>
     <div class="sub-val" id="sensor-humidity">Umidità: -- %</div>
     <div class="sub-val" id="sensor-state">Tocca per collegare il sensore</div>
   </div>
   <div class="card" id="card-water-temp">
+    <svg class="card-illustration" viewBox="0 0 48 48" aria-hidden="true"><rect class="outline" x="9" y="5" width="30" height="38" rx="8"/><path class="detail" d="M15 16h18m-18 7h18"/><path class="accent" d="M15 31c3-4 5 4 9 0s6 4 9 0v5H15z"/><path class="detail" d="M24 9v3"/></svg>
     <div class="card-title">Temperatura boiler</div>
     <div class="big-val" id="water-temp">--.- °C</div>
     <div class="sub-val" id="water-temp-state">In attesa del sensore</div>
   </div>
   <div class="card" id="card-cell-temp">
+    <svg class="card-illustration" viewBox="0 0 48 48" aria-hidden="true"><path class="outline" d="M7 22 24 8l17 14v19H7z"/><path class="detail" d="M19 41V27h10v14"/><path class="accent" d="M35 10a3 3 0 0 1 6 0v13a7 7 0 1 1-6 0z"/><path class="detail" d="M38 13v17"/></svg>
     <div class="card-title">Temperatura cellula</div>
     <div class="big-val" id="cell-temp">--.- °C</div>
     <div class="sub-val" id="cell-temp-state">In attesa del sensore</div>
   </div>
   <div class="card" id="card-status">
+    <svg class="card-illustration" viewBox="0 0 48 48" aria-hidden="true"><path class="outline" d="M24 5 8 41h32z"/><circle class="accent" cx="24" cy="18" r="3"/><path class="detail" d="M17 30a10 10 0 0 1 14 0m-18 5a16 16 0 0 1 22 0"/></svg>
     <div class="card-title">Victron GlobalLink</div>
     <div class="sub-val" id="last-update">Connessione a VRM...</div>
   </div>
