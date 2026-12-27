@@ -21,10 +21,15 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
 .red { color:#ff655d; }
 #card-solar { top:7%; left:3%; min-height:94px; padding-right:76px; }
 #card-solar .solar-illustration { position:absolute; right:10px; top:29px; width:56px; height:48px; filter:drop-shadow(0 0 5px rgba(67,177,255,.28)); }
+#card-solar2 .solar-illustration { position:absolute; right:10px; top:29px; width:56px; height:48px; filter:drop-shadow(0 0 5px rgba(67,177,255,.28)); }
 #card-solar .solar-illustration .panel { fill:#123b5a; stroke:#69c9ff; stroke-width:1.6; }
 #card-solar .solar-illustration .gridline { stroke:#65bfff; stroke-width:1; opacity:.85; }
 #card-solar .solar-illustration .sun { fill:#ffc94a; stroke:#ffe29a; stroke-width:1; }
 #card-solar .solar-illustration .stand { fill:none; stroke:#9ab7ca; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#card-solar2 .solar-illustration .panel { fill:#123b5a; stroke:#69c9ff; stroke-width:1.6; }
+#card-solar2 .solar-illustration .gridline { stroke:#65bfff; stroke-width:1; opacity:.85; }
+#card-solar2 .solar-illustration .sun { fill:#ffc94a; stroke:#ffe29a; stroke-width:1; }
+#card-solar2 .solar-illustration .stand { fill:none; stroke:#9ab7ca; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 /* Illustrazioni coordinate per tutti i riquadri della plancia */
 .card-illustration { position:absolute; right:9px; top:50%; transform:translateY(-50%); width:43px; height:43px; overflow:visible; filter:drop-shadow(0 0 5px rgba(67,177,255,.22)); }
 .card-illustration .outline { fill:#102d45; stroke:#78cfff; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
@@ -69,8 +74,10 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
   .sub-val { font-size:9px; }
   #card-solar { top:7%; left:2%; min-height:82px; padding-right:57px; }
   #card-solar .solar-illustration { right:6px; top:28px; width:43px; height:37px; }
+  #card-solar2 .solar-illustration { right:6px; top:28px; width:43px; height:37px; }
   .card-illustration { right:5px; width:32px; height:32px; }
   #card-solar2, #card-consumption24, #card-battery, #card-battery12, #card-consumption12, #card-sensor, #card-water-temp, #card-cell-temp, #card-status { padding-right:43px; }
+  #card-solar2 { padding-right:57px; }
   #card-solar2 { top:18%; left:2%; right:auto; }
   #card-battery { top:29%; left:auto; right:2%; }
   #card-consumption24 { top:40%; left:auto; right:2%; }
@@ -103,7 +110,13 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
     <div class="sub-val" id="solar-state">In attesa dati...</div>
   </div>
   <div class="card" id="card-solar2">
-    <svg class="card-illustration" viewBox="0 0 48 48" aria-hidden="true"><circle class="accent" cx="36" cy="9" r="5"/><path class="detail" d="M5 18h31l5 18H1zM13 18l-2 18m10-18 1 18m10-18 3 18M3 27h35M17 36l-3 8m16-8 4 8M10 44h27"/></svg>
+    <svg class="solar-illustration" viewBox="0 0 64 54" aria-hidden="true">
+      <circle class="sun" cx="48" cy="10" r="6"/>
+      <path d="M48 1v-1M58 10h5M55 3l4-3M41 3l-3-3" stroke="#ffc94a" stroke-width="1.5" stroke-linecap="round"/>
+      <path class="panel" d="M7 17h42l7 25H2z"/>
+      <path class="gridline" d="M17 17l-2 25M28 17l1 25M39 17l4 25M4 29h49"/>
+      <path class="stand" d="M23 42l-4 8m18-8 5 8M15 50h32"/>
+    </svg>
     <div class="card-title">Solare 150w (100/20) </div>
     <div class="big-val red" id="solar2-w">-- W</div>
     <div class="sub-val" id="solar2-state">In attesa dati...</div>
