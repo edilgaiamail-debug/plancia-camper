@@ -19,7 +19,12 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
 .green { color:#4bd16b; }
 .yellow { color:#ffc928; }
 .red { color:#ff655d; }
-#card-solar { top:7%; left:3%; }
+#card-solar { top:7%; left:3%; min-height:94px; padding-right:76px; }
+#card-solar .solar-illustration { position:absolute; right:10px; top:29px; width:56px; height:48px; filter:drop-shadow(0 0 5px rgba(67,177,255,.28)); }
+#card-solar .solar-illustration .panel { fill:#123b5a; stroke:#69c9ff; stroke-width:1.6; }
+#card-solar .solar-illustration .gridline { stroke:#65bfff; stroke-width:1; opacity:.85; }
+#card-solar .solar-illustration .sun { fill:#ffc94a; stroke:#ffe29a; stroke-width:1; }
+#card-solar .solar-illustration .stand { fill:none; stroke:#9ab7ca; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 #card-solar2 { top:19%; left:3%; }
 #card-consumption24 { top:21%; left:auto; right:1.5%; min-width:190px; }
 #card-battery { top:7%; right:1.5%; min-width:190px; }
@@ -55,7 +60,8 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
   .card-title { font-size:8px; letter-spacing:.5px; }
   .big-val { font-size:19px; }
   .sub-val { font-size:9px; }
-  #card-solar { top:7%; left:2%; }
+  #card-solar { top:7%; left:2%; min-height:82px; padding-right:57px; }
+  #card-solar .solar-illustration { right:6px; top:28px; width:43px; height:37px; }
   #card-solar2 { top:18%; left:2%; right:auto; }
   #card-battery { top:29%; left:auto; right:2%; }
   #card-consumption24 { top:40%; left:auto; right:2%; }
@@ -76,6 +82,13 @@ body { background:#242622; color:#252525; width:100vw; height:100vh; height:100d
 <body>
 <div id="dashboard">
   <div class="card" id="card-solar">
+    <svg class="solar-illustration" viewBox="0 0 64 54" aria-hidden="true">
+      <circle class="sun" cx="48" cy="10" r="6"/>
+      <path d="M48 1v-1M58 10h5M55 3l4-3M41 3l-3-3" stroke="#ffc94a" stroke-width="1.5" stroke-linecap="round"/>
+      <path class="panel" d="M7 17h42l7 25H2z"/>
+      <path class="gridline" d="M17 17l-2 25M28 17l1 25M39 17l4 25M4 29h49"/>
+      <path class="stand" d="M23 42l-4 8m18-8 5 8M15 50h32"/>
+    </svg>
     <div class="card-title">Solare 505W (100/30)</div>
     <div class="big-val red" id="solar-w">-- W</div>
     <div class="sub-val" id="solar-state">In attesa dati...</div>
