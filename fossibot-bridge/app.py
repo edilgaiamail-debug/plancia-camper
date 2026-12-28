@@ -1,4 +1,4 @@
-import os, json, time, hmac, hashlib, asyncio, logging, struct
+import os, json, time, hmac, hashlib, asyncio, logging, struct, threading
 from aiohttp import web, ClientSession
 import paho.mqtt.client as mqtt
 
@@ -15,6 +15,7 @@ CLIENT_INFO = {"PLATFORM":"app","OS":"android","APPID":"__UNI__55F5E7F","DEVICEI
 
 DATA = {"connected": False, "online": False, "updated_at": None}
 mqtt_client = None
+poller_started = False
 device_id = None
 uni_token = None
 user_id = None
