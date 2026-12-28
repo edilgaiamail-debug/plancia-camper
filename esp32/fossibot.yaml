@@ -62,3 +62,8 @@ sensor:
       name: "Consumo"
     remaining_time:
       name: "Autonomia"
+
+# Richiesti solo per compilare il componente: nessun comando viene creato
+switch: []
+number: []
+select: []
