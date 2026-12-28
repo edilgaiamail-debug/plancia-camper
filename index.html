@@ -89,6 +89,12 @@ body{background:#0c0c0e}
 #fossibot-in{color:#5cf2b3}#fossibot-out{color:#ffc15e}
 .fb-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
 .fb-bar i{display:block;height:100%;width:0;background:#3ee6a0}
+/* Riserva per iPad con Safari meno recente (senza dvh e aspect-ratio) */
+@supports not (aspect-ratio:1/1){#hero{height:88vw;max-height:563px}}
+@supports not (height:100dvh){
+ body{min-height:100vh}
+ @media (orientation:landscape) and (min-width:900px) and (min-height:600px){body,#dashboard{height:100vh}}
+}
 </style>
 </head>
 <body>
