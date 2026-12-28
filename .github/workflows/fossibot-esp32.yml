@@ -1,0 +1,23 @@
+name: Programma ESP32 Fossibot
+on:
+  workflow_dispatch:
+  push:
+    branches: [fossibot-esp32]
+    paths: ['esp32/**', '.github/workflows/fossibot-esp32.yml']
+permissions:
+  contents: read
+jobs:
+  compila:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install esphome==2026.12.2
+      - run: esphome compile esp32/fossibot.yaml
+      - run: cp esp32/.esphome/build/fossibot-plancia/build/*.factory.bin fossibot.bin 2>/dev/null || cp "$(find esp32/.esphome -name '*factory.bin' | head -1)" fossibot.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: programma-fossibot
+          path: fossibot.bin

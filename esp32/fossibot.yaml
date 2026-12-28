@@ -1,0 +1,64 @@
+esphome:
+  name: fossibot-plancia
+  friendly_name: Fossibot
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+wifi:
+  ap:
+    ssid: "Fossibot-Setup"
+captive_portal:
+improv_serial:
+
+# Pagina locale di sola lettura per la prova
+web_server:
+  port: 80
+  local: true
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/Ylianst/ESP-FBot
+      ref: 742fbb91c25264e3e80a81135714205533998022
+
+esp32_ble_tracker:
+  on_ble_advertise:
+    - then:
+        - lambda: |-
+            static bool found = false;
+            const std::string name = x.get_name();
+            if (!found && (name.rfind("FOSSIBOT", 0) == 0 || name.rfind("POWER", 0) == 0)) {
+              found = true;
+              ESP_LOGI("plancia", "Trovata %s %s", name.c_str(), x.address_str().c_str());
+              id(stazione).set_address(x.address_uint64());
+            }
+
+ble_client:
+  - id: stazione
+    mac_address: "00:00:00:00:00:00"
+
+fbot:
+  id: my_fbot
+  polling_interval: 5s
+
+binary_sensor:
+  - platform: fbot
+    fbot_id: my_fbot
+    connected:
+      name: "Fossibot collegata"
+
+sensor:
+  - platform: fbot
+    fbot_id: my_fbot
+    battery_level:
+      name: "Batteria"
+    input_power:
+      name: "Ingresso"
+    output_power:
+      name: "Consumo"
+    remaining_time:
+      name: "Autonomia"
