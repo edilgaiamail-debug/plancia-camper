@@ -8,135 +8,120 @@
 <meta name="apple-mobile-web-app-title" content="Plancia Adria">
 <title>Plancia Camper Adria</title>
 <style>
-* { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,Helvetica,Arial,sans-serif; }
-body { background:#242622; color:#252525; width:100vw; height:100vh; height:100dvh; overflow:hidden; display:flex; justify-content:center; align-items:center; }
-#dashboard { position:relative; width:100%; height:100%; max-width:1024px; max-height:768px; background:#242622 url('camper.png') center/99% 99% no-repeat; }
-#dashboard::before { content:"ADRIA 1989  ·  PLANCIA DI BORDO"; position:absolute; top:2%; left:50%; transform:translateX(-50%); z-index:2; color:#343434; background:rgba(248,247,242,.88); border:1px solid rgba(80,80,80,.22); border-radius:20px; padding:6px 13px; font-size:11px; font-weight:800; letter-spacing:1.5px; white-space:nowrap; box-shadow:0 2px 8px rgba(0,0,0,.12); }
-.card { position:absolute; background:rgba(10,22,39,.94); color:#e4edf7; border:1.5px solid #285b83; border-radius:16px; padding:9px 12px; box-shadow:0 3px 14px rgba(0,0,0,.32), 0 0 3px rgba(75,166,230,.18); min-width:170px; backdrop-filter:blur(4px); }
-.card-title { font-size:10px; text-transform:uppercase; letter-spacing:.9px; color:#80c8ff; margin-bottom:4px; font-weight:850; }
-.big-val { font-size:23px; font-weight:850; color:#e8f0fa; }
-.sub-val { font-size:11px; color:#d1dbe6; margin-top:2px; }
-.green { color:#4bd16b; }
-.yellow { color:#ffc928; }
-.red { color:#ff655d; }
-#card-solar { top:7%; left:3%; }
-#card-solar2 { top:19%; left:3%; }
-#card-consumption24 { top:21%; left:auto; right:1.5%; min-width:190px; }
-#card-battery { top:7%; right:1.5%; min-width:190px; }
-#card-battery12 { top:33%; right:1.5%; min-width:190px; }
-#card-consumption12 { top:47%; right:1.5%; min-width:190px; }
-#card-sensor { top:31%; left:3%; right:auto; bottom:auto; min-width:190px; cursor:pointer; }
-#card-water-temp { top:45%; left:3%; right:auto; min-width:190px; }
-#card-cell-temp { top:59%; left:3%; right:auto; min-width:190px; }
-#card-status { bottom:14%; left:3%; }
-#plugs-bar { position:absolute; left:3%; right:3%; bottom:1.5%; z-index:5; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; padding:7px; background:rgba(35,38,34,.9); border:1px solid rgba(255,255,255,.2); border-radius:12px; box-shadow:0 3px 12px rgba(0,0,0,.22); }
-#plugs-bar .plug-card { padding:6px 5px; flex-direction:column; justify-content:center; text-align:center; gap:5px; }
-#plugs-bar .plug-name { font-size:10px; line-height:1.15; }
-#plugs-bar .plug-state { font-size:9px; margin-top:2px; }
-#plugs-bar .plug-toggle { min-width:48px; padding:6px 9px; font-size:10px; }
-.plug-card { background:rgba(10,22,39,.96); color:#e4edf7; border:1.5px solid #285b83; border-radius:12px; padding:8px 10px; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:8px; box-shadow:0 3px 12px rgba(0,0,0,.28), 0 0 3px rgba(75,166,230,.16); }
-.plug-name { color:#80c8ff; font-size:12px; font-weight:800; }
-.plug-state { color:#d1dbe6; font-size:10px; margin-top:3px; }
-.plug-toggle { border:1px solid #397db0; border-radius:8px; padding:8px 10px; min-width:58px; color:#eaf5ff; font-size:11px; font-weight:800; background:#173653; }
-.plug-toggle.on { background:#236b45; border-color:#4bd16b; color:#fff; }
-.plug-toggle:disabled { opacity:.45; }
-#plug-note { color:#555; font-size:11px; margin-top:14px; }
-#plugs-panel { display:none; position:absolute; inset:0; z-index:20; padding:22px; background:rgba(239,238,232,.98); color:#252525; overflow-y:auto; }
-#plugs-panel.open { display:block; }
-#plugs-panel h2 { color:#292929; font-size:20px; margin:4px 0 6px; }
-#plugs-panel .panel-subtitle { color:#666; font-size:12px; margin-bottom:16px; }
-#btn-plugs, #btn-close-plugs { background:#4d514b; color:#fff; border:0; border-radius:9px; padding:11px 14px; font-size:13px; font-weight:800; box-shadow:0 2px 7px rgba(0,0,0,.15); }
-#btn-close-plugs { background:#666; margin-bottom:14px; }
-#btn-plugs { position:absolute; bottom:4%; right:3%; }
-@media (max-width:600px) {
-  #dashboard { background-size:99% 99%; background-position:center center; }
-  #dashboard::before { top:1.5%; font-size:9px; padding:5px 10px; }
-  .card { min-width:0; width:46%; padding:7px 8px; border-radius:8px; }
-  .card-title { font-size:8px; letter-spacing:.5px; }
-  .big-val { font-size:19px; }
-  .sub-val { font-size:9px; }
-  #card-solar { top:7%; left:2%; }
-  #card-solar2 { top:18%; left:2%; right:auto; }
-  #card-battery { top:29%; left:auto; right:2%; }
-  #card-consumption24 { top:40%; left:auto; right:2%; }
-  #card-battery12 { top:51%; left:auto; right:2%; }
-  #card-consumption12 { top:62%; right:2%; left:auto; }
-  #card-sensor { top:29%; bottom:auto; left:2%; right:auto; cursor:pointer; }
-  #card-water-temp { top:45%; left:2%; right:auto; }
-  #card-cell-temp { top:57%; left:2%; right:auto; }
-  #card-status { bottom:22%; left:2%; width:96%; }
-  #plugs-bar { left:2%; right:2%; bottom:1%; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:5px; }
-  #plugs-bar .plug-card { padding:5px 3px; gap:3px; }
-  #plugs-bar .plug-name { font-size:9px; }
-  #plugs-bar .plug-state { font-size:8px; }
-  #plugs-bar .plug-toggle { min-width:44px; padding:5px 8px; font-size:10px; }
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,"SF Pro Display",Inter,Helvetica,Arial,sans-serif}
+body{background:#05070f;color:#fff;min-height:100dvh}
+#dashboard{display:flex;flex-direction:column;gap:12px;padding:0 12px calc(14px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.glass{background:rgba(16,22,38,.55);border:1px solid rgba(255,255,255,.13);border-radius:28px;backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:0 18px 50px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
+#hero{order:-1;margin:0 -12px;aspect-ratio:1136/1000;background:linear-gradient(transparent 75%,#05070f),url('camper-notte.jpg') 15% center/cover}
+#energy{display:grid;grid-template-columns:1fr 1fr;padding:18px;row-gap:14px;column-gap:14px}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h1{font-size:30px;font-weight:800;letter-spacing:-1px}h1 span{font-weight:200;opacity:.7}
+#card-status{font-size:11px;color:#aeb8cc}
+.card{min-width:0}
+.card-title{font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#9fabc4}
+.big-val{font-size:32px;font-weight:300;letter-spacing:-1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub-val{font-size:11px;color:#aeb8cc}
+.battery{display:flex;flex-direction:column;align-items:center}
+.ring{--p:0;--c:#5cf2b3;width:min(128px,100%);aspect-ratio:1;border-radius:50%;margin:8px 0 6px;display:grid;place-items:center;position:relative;filter:drop-shadow(0 0 10px rgba(92,242,179,.35))}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.12) 0);-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 87%);mask:radial-gradient(closest-side,transparent 86%,#000 87%)}
+.ring .big-val{font-size:27px;font-weight:300}
+.green{color:#fff}.yellow{color:#ffd166}.red{color:#ff8a80}
+#card-solar,#card-solar2,#card-consumption24,#card-consumption12{border-top:1px solid rgba(255,255,255,.12);padding-top:10px}
+#card-solar .big-val,#card-solar2 .big-val{color:#ffd166}
+#card-consumption24 .big-val,#card-consumption12 .big-val{color:#7fd4ff}
+#temps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#temps .card{padding:12px;border-radius:22px}#temps .big-val{font-size:25px}
+#plugs-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px}
+.plug-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:4px 0}
+.ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);transition:.3s}
+.ico svg{width:25px;height:25px;fill:none;stroke:#dbe3f3;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.plug-card:has(.on) .ico{background:linear-gradient(145deg,#ffe29a,#ffab40);box-shadow:0 0 26px rgba(255,180,70,.65)}
+.plug-card:has(.on) .ico svg{stroke:#3a2200}
+.plug-name{font-size:12px;font-weight:650}
+.plug-state{font-size:10px;color:#aeb8cc}
+.plug-toggle{position:absolute;inset:0;width:100%;opacity:0}
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
+ body{overflow:hidden;height:100dvh}
+ #dashboard{display:block;max-width:none;height:100dvh;padding:0;position:relative;background:url('camper-full.jpg') center 30%/cover}
+ #hero{display:none}
+ #energy{position:absolute;left:16px;top:16px;width:38%;max-width:470px;bottom:140px;grid-template-rows:auto 1.7fr 1fr 1fr;align-content:stretch}
+ #temps{position:absolute;right:16px;top:16px;width:52%}
+ #plugs-bar{position:absolute;left:16px;right:16px;bottom:14px;grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+
+/* Cruscotto: grafite, ambra e verde, disegni dettagliati */
+body{background:#0c0c0e}
+.glass{background:linear-gradient(165deg,rgba(38,37,40,.78),rgba(14,14,16,.74));border-color:rgba(255,236,205,.14)}
+.card-title{color:#b9b1a4}.sub-val,#card-status,.plug-state{color:#bcb6ac}
+.big-val{font-weight:600}
+#card-solar .big-val,#card-solar2 .big-val{color:#ffc15e}
+#card-consumption24 .big-val,#card-consumption12 .big-val{color:#f4efe6}
+#energy .card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-content:center;align-items:center;text-align:left;border:0;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.045);min-height:0;overflow:hidden}
+#energy .card>*{grid-column:1}
+#energy .card>.art{grid-column:2;grid-row:1/6;width:74px;height:110px}
+#energy .card:not(.battery){grid-template-columns:1fr}
+#energy .card:not(.battery)>.art{grid-column:1;grid-row:auto;width:100%;height:clamp(64px,11vh,100px)}
+#energy .card .card-title{font-size:10px;letter-spacing:.8px}
+#energy .battery .sub-val{font-size:10px}
+.art{display:block;overflow:visible;pointer-events:none}
+#temps .card{position:relative;padding-right:62px}
+#temps .art{position:absolute;right:8px;top:50%;margin-top:-40px;width:50px;height:80px}
+.level{transform-box:view-box;transition:transform 1.5s}
+.wave{animation:wave 3s linear infinite}
+@keyframes wave{to{transform:translateX(-40px)}}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.glow{animation:blink 3s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.night .day,.card:not(.night) .nite,.card:not(.active) .run{display:none}
+.run{stroke-dasharray:3 14;animation:run 1s linear infinite}
+@keyframes run{to{stroke-dashoffset:-17}}
+.bulbglow{opacity:0;transition:1s}.active .bulbglow{opacity:1}
+.heat{opacity:.25}.boiling .heat{opacity:1;stroke:#ff8a3d;filter:drop-shadow(0 0 4px #ff8a3d)}
+.boiling .bubble{animation:rise 1.8s ease-in infinite}.bubble{opacity:0}
+@keyframes rise{0%{opacity:.9;transform:translateY(0)}100%{opacity:0;transform:translateY(-34px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
+ #energy{width:41%;max-width:500px;row-gap:8px;column-gap:8px;padding:14px;grid-template-rows:auto minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}
 }
 </style>
 </head>
 <body>
 <div id="dashboard">
-  <div class="card" id="card-solar">
-    <div class="card-title">Solare 505W (100/30)</div>
-    <div class="big-val red" id="solar-w">-- W</div>
-    <div class="sub-val" id="solar-state">In attesa dati...</div>
-  </div>
-  <div class="card" id="card-solar2">
-    <div class="card-title">Solare 150w (100/20) </div>
-    <div class="big-val red" id="solar2-w">-- W</div>
-    <div class="sub-val" id="solar2-state">In attesa dati...</div>
-  </div>
-  <div class="card" id="card-consumption24">
-    <div class="card-title">Consumi linea 24V</div>
-    <div class="big-val yellow" id="consumption24-w">-- W</div>
-    <div class="sub-val" id="consumption24-state">In attesa dati...</div>
-  </div>
-  <div class="card" id="card-battery">
-    <div class="card-title">Batteria 24V 200Ah</div>
-    <div class="big-val green" id="batt-soc">-- %</div>
-    <div class="sub-val" id="batt-v">--.- V | --.- A</div>
-    <div class="sub-val" id="batt-w">Potenza: -- W</div>
-  </div>
-  <div class="card" id="card-battery12">
-    <div class="card-title">Batteria 12V 100Ah</div>
-    <div class="big-val green" id="batt12-soc">-- %</div>
-    <div class="sub-val" id="batt12-v">--.- V | --.- A</div>
-    <div class="sub-val" id="batt12-w">Potenza: -- W</div>
-  </div>
-  <div class="card" id="card-consumption12">
-    <div class="card-title">Consumi linea 12V</div>
-    <div class="big-val green" id="consumption12-w">-- W</div>
-    <div class="sub-val" id="consumption12-state">In attesa dati...</div>
-  </div>
-  <div class="card" id="card-sensor" onclick="loadSensor(true)" title="Tocca per verificare il sensore">
-    <div class="card-title">Temperatura vano batterie 24V</div>
-    <div class="big-val" id="sensor-temp">--.- °C</div>
-    <div class="sub-val" id="sensor-humidity">Umidità: -- %</div>
-    <div class="sub-val" id="sensor-state">Tocca per collegare il sensore</div>
-  </div>
-  <div class="card" id="card-water-temp">
-    <div class="card-title">Temperatura boiler</div>
-    <div class="big-val" id="water-temp">--.- °C</div>
-    <div class="sub-val" id="water-temp-state">In attesa del sensore</div>
-  </div>
-  <div class="card" id="card-cell-temp">
-    <div class="card-title">Temperatura cellula</div>
-    <div class="big-val" id="cell-temp">--.- °C</div>
-    <div class="sub-val" id="cell-temp-state">In attesa del sensore</div>
-  </div>
-  <div class="card" id="card-status">
-    <div class="card-title">Victron GlobalLink</div>
-    <div class="sub-val" id="last-update">Connessione a VRM...</div>
-  </div>
-
-  <div id="plugs-bar" aria-label="Comandi prese LSC">
-    <div class="plug-card"><div><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Verifica...</div></div><button class="plug-toggle" id="btn-boiler" disabled onclick="togglePlug('boiler')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">Victron 24/12</div><div class="plug-state" id="state-victron2412">Verifica...</div></div><button class="plug-toggle" id="btn-victron2412" disabled onclick="togglePlug('victron2412')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">Victron 12/10</div><div class="plug-state" id="state-victron1210">Verifica...</div></div><button class="plug-toggle" id="btn-victron1210" disabled onclick="togglePlug('victron1210')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">220</div><div class="plug-state" id="state-mains220">Verifica...</div></div><button class="plug-toggle" id="btn-mains220" disabled onclick="togglePlug('mains220')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">Fossibot charger</div><div class="plug-state" id="state-fossibot">Verifica...</div></div><button class="plug-toggle" id="btn-fossibot" disabled onclick="togglePlug('fossibot')">--</button></div>
-    <div class="plug-card"><div><div class="plug-name">Frigorifero</div><div class="plug-state" id="state-fridge">Verifica...</div></div><button class="plug-toggle" id="btn-fridge" disabled onclick="togglePlug('fridge')">--</button></div>
-  </div>
+<aside class="glass" id="energy"><header><h1>Adria <span>1989</span></h1><div id="card-status"><div id="last-update">Connessione a VRM...</div></div></header>
+<div class="card battery" id="card-battery"><div class="card-title">Batteria 24V</div><div class="big-val green" id="batt-soc">-- %</div><div class="sub-val" id="batt-v">--.- V | --.- A</div><div class="sub-val" id="batt-w">Potenza: -- W</div></div>
+<div class="card battery" id="card-battery12"><div class="card-title">Batteria 12V</div><div class="big-val green" id="batt12-soc">-- %</div><div class="sub-val" id="batt12-v">--.- V | --.- A</div><div class="sub-val" id="batt12-w">Potenza: -- W</div></div>
+<div class="card " id="card-solar"><div class="card-title">☀ Solare 505W</div><div class="big-val " id="solar-w">-- W</div><div class="sub-val" id="solar-state">In attesa dati...</div></div>
+<div class="card " id="card-solar2"><div class="card-title">☀ Solare 150W</div><div class="big-val " id="solar2-w">-- W</div><div class="sub-val" id="solar2-state">In attesa dati...</div></div>
+<div class="card " id="card-consumption24"><div class="card-title">Consumi 24V</div><div class="big-val " id="consumption24-w">-- W</div><div class="sub-val" id="consumption24-state">In attesa dati...</div></div>
+<div class="card " id="card-consumption12"><div class="card-title">Consumi 12V</div><div class="big-val " id="consumption12-w">-- W</div><div class="sub-val" id="consumption12-state">In attesa dati...</div></div>
+</aside>
+<div id="hero" role="img" aria-label="Il camper di notte"></div>
+<div id="temps">
+<div class="card glass" id="card-cell-temp"><div class="card-title">Cellula</div><div class="big-val " id="cell-temp">--.- °C</div><div class="sub-val" id="cell-temp-state">In attesa del sensore</div></div>
+<div class="card glass" id="card-water-temp"><div class="card-title">Boiler</div><div class="big-val " id="water-temp">--.- °C</div><div class="sub-val" id="water-temp-state">In attesa del sensore</div></div>
+<div class="card glass" id="card-sensor" onclick="loadSensor(true)"><div class="card-title">Vano batterie</div><div class="big-val " id="sensor-temp">--.- °C</div><div class="sub-val" id="sensor-humidity">Umidità: -- %</div><div class="sub-val" id="sensor-state">Tocca per collegare il sensore</div></div>
 </div>
+<nav class="glass" id="plugs-bar">
+<div class="plug-card"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg></span><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Verifica...</div><button class="plug-toggle" id="btn-boiler" aria-label="Boiler" disabled onclick="togglePlug('boiler')">--</button></div>
+<div class="plug-card"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span><div class="plug-name">Victron 24/12</div><div class="plug-state" id="state-victron2412">Verifica...</div><button class="plug-toggle" id="btn-victron2412" aria-label="Victron 24/12" disabled onclick="togglePlug('victron2412')">--</button></div>
+<div class="plug-card"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span><div class="plug-name">Victron 12/10</div><div class="plug-state" id="state-victron1210">Verifica...</div><button class="plug-toggle" id="btn-victron1210" aria-label="Victron 12/10" disabled onclick="togglePlug('victron1210')">--</button></div>
+<div class="plug-card"><span class="ico"><svg viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg></span><div class="plug-name">220 V</div><div class="plug-state" id="state-mains220">Verifica...</div><button class="plug-toggle" id="btn-mains220" aria-label="220 V" disabled onclick="togglePlug('mains220')">--</button></div>
+<div class="plug-card"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M12 9l-2 3h3l-2 3"/></svg></span><div class="plug-name">Fossibot</div><div class="plug-state" id="state-fossibot">Verifica...</div><button class="plug-toggle" id="btn-fossibot" aria-label="Fossibot" disabled onclick="togglePlug('fossibot')">--</button></div>
+<div class="plug-card"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M4 7.500l16 9M20 7.500L4 16.500M9 4l3 2 3-2M9 20l3-2 3 2"/></svg></span><div class="plug-name">Frigorifero</div><div class="plug-state" id="state-fridge">Verifica...</div><button class="plug-toggle" id="btn-fridge" aria-label="Frigorifero" disabled onclick="togglePlug('fridge')">--</button></div>
+</nav>
+</div>
+<script>
+// Aggiorna gli anelli delle batterie quando cambia la percentuale
+['batt-soc','batt12-soc'].forEach(function(id){
+  var el=document.getElementById(id);
+  new MutationObserver(function(){
+    var p=parseFloat(el.textContent)||0, ring=el.parentNode;
+    ring.style.setProperty('--p',p);
+    ring.style.setProperty('--c',p>40?'#3ee6a0':(p>20?'#ffc857':'#ff7a70'));
+  }).observe(el,{childList:true,characterData:true,subtree:true});
+});
+</script>
 <script>
 function getPlanciaKey() {
   var key = sessionStorage.getItem('planciaApiKey');
@@ -452,6 +437,48 @@ window.onload = function() {
   setInterval(function() { loadSensor(false); }, 30000);
   setInterval(loadThermostat, 30000);
 };
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var grad=function(id,stops,extra){return '<linearGradient id="'+id+'" '+(extra||'x2="0" y2="1"')+'>'+stops.map(function(x){return '<stop offset="'+x[0]+'" stop-color="'+x[1]+'" stop-opacity="'+(x[2]===undefined?1:x[2])+'"/>'}).join('')+'</linearGradient>'};
+document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute"><defs>'+
+ grad('metal',[[0,'#6d6a66'],[.35,'#f2eee6'],[.6,'#a7a29a'],[1,'#4b4844']],'x2="1" y2="0"')+
+ grad('glass',[[0,'#fff',.28],[.3,'#fff',.04],[.75,'#fff',.02],[1,'#fff',.18]],'x2="1" y2="0"')+
+ grad('charge',[[0,'#b6f59a'],[1,'#1f9d63']])+grad('cell',[[0,'#3f6fb5'],[1,'#10213f']],'x2="1" y2="1"')+
+ grad('water',[[0,'#8fd6ff'],[1,'#1668a8']])+grad('merc',[[0,'#ffb08a'],[1,'#e2442f']])+
+ '<radialGradient id="sun"><stop offset="0" stop-color="#fff6cf"/><stop offset=".6" stop-color="#ffc24b"/><stop offset="1" stop-color="#f0831d"/></radialGradient>'+
+ '<radialGradient id="halo"><stop offset="0" stop-color="#ffc85a" stop-opacity=".75"/><stop offset="1" stop-color="#ffc85a" stop-opacity="0"/></radialGradient>'+
+ '<radialGradient id="moon" cx=".35" cy=".35"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#b9bfca"/></radialGradient></defs></svg>');
+function add(id,h){$(id).insertAdjacentHTML('beforeend',h)}
+function watch(id,fn){var e=$(id);function r(){var n=parseFloat(e.textContent);if(!isNaN(n))fn(n)}new MutationObserver(r).observe(e,{childList:true,characterData:true,subtree:true});r()}
+var wave='M0 0q10-5 20 0t20 0t20 0t20 0t20 0t20 0V130H0z';
+[['card-battery','batt-soc'],['card-battery12','batt12-soc']].forEach(function(a,i){
+ add(a[0],'<svg class="art" viewBox="0 0 74 120"><clipPath id="cp'+i+'"><rect x="11" y="17" width="52" height="94" rx="9"/></clipPath>'+
+ '<ellipse cx="37" cy="118" rx="30" ry="4" fill="#000" opacity=".5"/><rect x="25" y="2" width="24" height="12" rx="3" fill="url(#metal)"/><rect x="6" y="12" width="62" height="104" rx="13" fill="#161618" stroke="url(#metal)" stroke-width="3"/>'+
+ '<g clip-path="url(#cp'+i+')"><g class="level" id="lv'+i+'" style="transform:translateY(111px)"><path class="wave" d="'+wave+'" fill="url(#charge)"/></g></g>'+
+ '<rect x="11" y="17" width="52" height="94" rx="9" fill="url(#glass)"/><path d="M40 46L27 68h9l-4 18 15-25h-9z" fill="#fff" opacity=".85"/></svg>');
+ watch(a[1],function(n){$('lv'+i).style.transform='translateY('+(111-94*Math.max(0,Math.min(100,n))/100)+'px)'})});
+var cells='';for(var r=0;r<3;r++)for(var c=0;c<5;c++)cells+='<rect x="'+(c*15+2)+'" y="'+(r*13+2)+'" width="13" height="11" rx="1" fill="url(#cell)" stroke="#8fb4ea" stroke-width=".4"/>';
+var rays='';for(var k=0;k<12;k++)rays+='<rect x="29" y="3" width="2" height="9" rx="1" fill="#ffc24b" transform="rotate('+k*30+' 30 30)"/>';
+var solar='<svg class="art" viewBox="0 0 160 76">'+
+ '<g class="day"><circle class="glow" cx="30" cy="30" r="34" fill="url(#halo)"/><g class="spin">'+rays+'</g><circle cx="30" cy="30" r="14" fill="url(#sun)"/></g>'+
+ '<g class="nite"><circle cx="30" cy="30" r="17" fill="url(#moon)"/><g fill="#a9afbb"><circle cx="24" cy="25" r="3.5"/><circle cx="36" cy="34" r="4.5"/><circle cx="27" cy="39" r="2"/></g><g class="glow" fill="#fff"><circle cx="6" cy="10" r="1.3"/><circle cx="58" cy="14" r="1"/><circle cx="54" cy="52" r="1.4"/></g></g>'+
+ '<ellipse cx="115" cy="72" rx="40" ry="3.500" fill="#000" opacity=".5"/><path d="M112 46v24M96 70h32" stroke="url(#metal)" stroke-width="4"/>'+
+ '<g transform="translate(84 8) skewX(-18)"><rect width="78" height="42" rx="3" fill="#0b1428" stroke="url(#metal)" stroke-width="2.500"/>'+cells+'<path d="M8 1h18L12 41H1z" fill="#fff" opacity=".12"/></g>'+
+ '<path class="run day" d="M44 30Q62 24 76 30" fill="none" stroke="#ffc24b" stroke-width="3" stroke-linecap="round" style="animation-name:run"/></svg>';
+[['card-solar','solar-w'],['card-solar2','solar2-w']].forEach(function(a){add(a[0],solar);$(a[0]).classList.add('night');watch(a[1],function(n){$(a[0]).classList.toggle('night',n<=5)})});
+var load='<svg class="art" viewBox="0 0 160 76"><rect x="6" y="24" width="34" height="44" rx="6" fill="#232326" stroke="url(#metal)" stroke-width="2.500"/><rect x="11" y="17" width="9" height="7" fill="url(#metal)"/><rect x="26" y="17" width="9" height="7" fill="url(#metal)"/><rect x="11" y="44" width="24" height="19" rx="2" fill="url(#charge)"/>'+
+ '<path d="M40 46C64 46 62 64 84 64S108 62 118 62" fill="none" stroke="#55524d" stroke-width="5"/><path class="run" d="M40 46C64 46 62 64 84 64S108 62 118 62" fill="none" stroke="#ffc15e" stroke-width="3" stroke-linecap="round"/>'+
+ '<circle class="bulbglow" cx="128" cy="28" r="36" fill="url(#halo)"/><path d="M119 50c-2-9-11-12-11-24a20 20 0 0 1 40 0c0 12-9 15-11 24z" fill="url(#glass)" stroke="#e9e2d4" stroke-width="1.500"/><path d="M121 50l2-20q5 6 10 0l2 20" fill="none" stroke="#ffc15e" stroke-width="1.500"/><rect x="119" y="50" width="18" height="13" rx="2" fill="url(#metal)"/><path d="M119 54h18M119 58h18" stroke="#444"/></svg>';
+['24','12'].forEach(function(v){var id='card-consumption'+v;add(id,load);watch('consumption'+v+'-w',function(n){$(id).classList.toggle('active',n>0)})});
+function thermo(k){return '<g transform="translate(10 0)"><path d="M9 8a6 6 0 0 1 12 0v42a13 13 0 1 1-12 0z" fill="#1b1b1e" stroke="url(#metal)" stroke-width="2"/><circle cx="15" cy="61" r="9" fill="url(#merc)"/><rect id="th'+k+'" x="12.500" y="40" width="5" height="16" rx="2" fill="url(#merc)"/><path d="M11 9v38" stroke="#fff" opacity=".35" stroke-width="1.500"/><path d="M24 14h5M24 22h3M24 30h5M24 38h3" stroke="#bcb6ac"/></g>'}
+[['card-cell-temp','cell-temp'],['card-sensor','sensor-temp']].forEach(function(a,k){add(a[0],'<svg class="art" viewBox="0 0 50 80">'+thermo(k)+'</svg>');
+ watch(a[1],function(n){var h=Math.max(6,Math.min(48,(n+10)*.8));$('th'+k).setAttribute('y',54-h);$('th'+k).setAttribute('height',h+2)})});
+add('card-water-temp','<svg class="art" viewBox="0 0 50 80"><clipPath id="tank"><rect x="6" y="8" width="38" height="62" rx="12"/></clipPath><rect x="4" y="6" width="42" height="66" rx="14" fill="#1b1b1e" stroke="url(#metal)" stroke-width="3"/><g clip-path="url(#tank)"><g transform="translate(0 22)"><path class="wave" d="'+wave+'" fill="url(#water)"/></g><g fill="#fff"><circle class="bubble" cx="18" cy="60" r="2"/><circle class="bubble" style="animation-delay:.6s" cx="30" cy="62" r="1.500"/><circle class="bubble" style="animation-delay:1.200s" cx="24" cy="58" r="2.500"/></g></g><path class="heat" d="M13 64l4-6 4 6 4-6 4 6 4-6 4 6" fill="none" stroke="#999" stroke-width="2.500"/><rect x="6" y="8" width="38" height="62" rx="12" fill="url(#glass)"/><path d="M14 72v6M36 72v6" stroke="url(#metal)" stroke-width="4"/></svg>');
+var b=$('btn-boiler');function heat(){$('card-water-temp').classList.toggle('boiling',b.classList.contains('on'))}
+new MutationObserver(heat).observe(b,{attributes:true});heat();
+})();
 </script>
 </body>
 </html>
