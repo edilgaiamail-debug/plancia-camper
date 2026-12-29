@@ -130,6 +130,7 @@ def parse(payload):
 def on_connect(client,userdata,flags,rc):
     if rc: log.error("MQTT connection error %s",rc); return
     DATA["connected"]=True
+    log.info("MQTT connected successfully; subscribing to Fossibot responses")
     client.subscribe([(f"{device_id}/device/response/state",0),(f"{device_id}/device/response/client/+",0)])
     client.publish(f"{device_id}/client/request/data",read_request(4,79),0)
     client.publish(f"{device_id}/client/request/data",read_request(3,86),0)
@@ -140,11 +141,16 @@ def on_disconnect(client,userdata,rc):
     log.warning("MQTT disconnected (%s)",rc)
 
 def on_message(client,userdata,msg):
+    log.info("MQTT message received topic=%s payload_bytes=%s", msg.topic, len(msg.payload))
     if msg.topic.endswith("/device/response/state"):
         DATA["online"]=msg.payload.decode(errors="ignore").strip()=="1"
+        log.info("Fossibot online state updated: %s", DATA["online"])
         return
     if "/device/response/client/" in msg.topic:
+        before = DATA.get("updated_at")
         parse(bytes(msg.payload))
+        if DATA.get("updated_at") != before:
+            log.info("Fossibot telemetry parsed: soc=%s input_w=%s output_w=%s", DATA.get("soc"), DATA.get("input_w"), DATA.get("output_w"))
 
 async def health(request):
     return web.json_response({"ok":True,"mqtt_connected":DATA["connected"]})
