@@ -133,8 +133,19 @@ body{background:#0c0c0e}
   #plugs-bar .ico{width:44px;height:44px}
 }
 
-/* Riquadro riscaldatore VEVOR posizionato sulla zona della ruota posteriore */
-#card-heater{display:none}
+/* Riquadro riscaldatore VEVOR: visibile anche su iPhone */
+#card-heater{
+  display:flex;position:relative;z-index:5;
+  width:100%;min-height:66px;padding:12px 14px;gap:5px;
+  flex-direction:column;justify-content:center;
+  border-radius:16px;background:rgba(16,19,25,.82);
+  border:1px solid rgba(255,193,94,.55);
+  box-shadow:0 0 20px rgba(255,161,55,.16),inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  pointer-events:none
+}
+#card-heater .heater-title{font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:#ffc15e;font-weight:700}
+#card-heater .heater-state{font-size:11px;color:#eee9df}
 @media (orientation:landscape) and (min-width:900px) and (min-height:600px){
   #card-heater{
     display:flex;position:absolute;z-index:5;
