@@ -85,10 +85,7 @@ body{background:#0c0c0e}
  #energy{width:41%;max-width:500px;row-gap:8px;column-gap:8px;padding:14px;grid-template-rows:auto minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}
 }
 #temps #card-fossibot{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 12px;padding:10px 14px}
-#card-fossibot .sub-val{grid-column:1/4;font-size:10px;align-self:center}
-#temps #card-fossibot #btn-fossiac{grid-column:4;justify-self:stretch;min-height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-family:inherit;font-weight:600;font-size:12px;cursor:pointer;touch-action:manipulation}
-#temps #card-fossibot #btn-fossiac.on{background:linear-gradient(145deg,#ffe29a,#ffab40);color:#3a2200;border-color:transparent}
-#btn-fossiac:disabled{opacity:.5}
+#card-fossibot .sub-val{grid-column:1/-1;font-size:10px}
 #fossibot-in{color:#5cf2b3}#fossibot-out{color:#ffc15e}#fossibot-solar{color:#ffd166}
 .fb-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
 .fb-bar i{display:block;height:100%;width:0;background:#3ee6a0}
@@ -155,7 +152,7 @@ body{background:#0c0c0e}
 <div class="card glass" id="card-cell-temp"><div class="card-title">Cellula</div><div class="big-val " id="cell-temp">--.- °C</div><div class="sub-val" id="cell-temp-state">In attesa del sensore</div></div>
 <div class="card glass" id="card-water-temp"><div class="card-title">Boiler</div><div class="big-val " id="water-temp">--.- °C</div><div class="sub-val" id="water-temp-state">In attesa del sensore</div></div>
 <div class="card glass" id="card-sensor" onclick="loadSensor(true)"><div class="card-title">Vano batterie</div><div class="big-val " id="sensor-temp">--.- °C</div><div class="sub-val" id="sensor-humidity">Umidità: -- %</div><div class="sub-val" id="sensor-state">Tocca per collegare il sensore</div></div>
-<div class="card glass" id="card-fossibot"><div class="fb"><div class="card-title">Fossibot</div><div class="big-val" id="fossibot-soc">-- %</div><div class="fb-bar"><i id="fossibot-bar"></i></div></div><div class="fb"><div class="card-title">Carica</div><div class="big-val" id="fossibot-in">-- W</div></div><div class="fb"><div class="card-title">Scarica</div><div class="big-val" id="fossibot-out">-- W</div></div><div class="fb"><div class="card-title">Solare</div><div class="big-val" id="fossibot-solar">-- W</div></div><div class="sub-val" id="fossibot-state">Dati non ancora collegati</div><button type="button" id="btn-fossiac" onclick="toggleFossiAc()" disabled>Prese 220: --</button></div>
+<div class="card glass" id="card-fossibot"><div class="fb"><div class="card-title">Fossibot</div><div class="big-val" id="fossibot-soc">-- %</div><div class="fb-bar"><i id="fossibot-bar"></i></div></div><div class="fb"><div class="card-title">Carica</div><div class="big-val" id="fossibot-in">-- W</div></div><div class="fb"><div class="card-title">Scarica</div><div class="big-val" id="fossibot-out">-- W</div></div><div class="fb"><div class="card-title">Solare</div><div class="big-val" id="fossibot-solar">-- W</div></div><div class="sub-val" id="fossibot-state">Dati non ancora collegati</div></div>
 </div>
 <nav class="glass" id="plugs-bar">
 <div class="plug-card" onclick="togglePlug('boiler')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg></span><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Verifica...</div><button class="plug-toggle" id="btn-boiler" aria-label="Boiler" disabled onclick="togglePlug('boiler')">--</button></div>
@@ -495,42 +492,6 @@ function togglePlug(name) {
 }
 
 
-var fossiAcOn = null;
-var fossiAcBusy = false;
-function showFossiAc(on) {
-  fossiAcOn = on;
-  var btn = document.getElementById('btn-fossiac');
-  btn.disabled = false;
-  btn.textContent = 'Prese 220: ' + (on ? 'ON' : 'OFF');
-  btn.className = on ? 'on' : '';
-}
-function toggleFossiAc() {
-  if (fossiAcBusy || fossiAcOn === null) return;
-  var key = getPlanciaKey();
-  if (!key) return;
-  var next = !fossiAcOn;
-  if (!window.confirm((next ? 'Accendere' : 'Spegnere') + ' le prese 220 V della Fossibot?')) return;
-  var state = document.getElementById('fossibot-state');
-  fossiAcBusy = true;
-  state.textContent = 'Invio comando...';
-  var xhr = new XMLHttpRequest();
-  xhr.open('POST', '/api/fossibot', true);
-  xhr.timeout = 12000;
-  xhr.setRequestHeader('Content-Type', 'application/json');
-  xhr.setRequestHeader('x-plancia-key', key);
-  xhr.onloadend = function() {
-    if (xhr.status === 200) {
-      state.textContent = 'Attendo conferma...';
-      window.setTimeout(function() { fossiAcBusy = false; loadFossibot(); }, 5000);
-    } else {
-      fossiAcBusy = false;
-      if (xhr.status === 401) sessionStorage.removeItem('planciaApiKey');
-      state.textContent = xhr.status === 401 ? 'Codice errato' : 'Comando non riuscito';
-    }
-  };
-  xhr.send(JSON.stringify({on: next}));
-}
-
 function loadFossibot() {
   var xhr = new XMLHttpRequest();
   xhr.open('GET', '/api/fossibot', true);
@@ -551,7 +512,6 @@ function loadFossibot() {
           document.getElementById('fossibot-out').textContent = Math.round(output) + ' W';
         if (d.solar_w !== undefined && d.solar_w !== null && Number.isFinite(solar))
           document.getElementById('fossibot-solar').textContent = Math.round(solar) + ' W';
-        if (!fossiAcBusy && typeof d.ac_on === 'boolean') showFossiAc(d.ac_on);
         state.textContent = d.updated_at ? ('Aggiornato alle ' + new Date(d.updated_at * 1000).toLocaleTimeString('it-IT', {hour:'2-digit',minute:'2-digit'})) :
           (d.connected ? 'Collegata, attendo dati' : 'Fossibot non collegata');
       } catch(e) { state.textContent = 'Errore lettura Fossibot'; }
