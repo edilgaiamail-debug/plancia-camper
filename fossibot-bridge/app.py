@@ -115,8 +115,6 @@ def parse(payload):
     if len(payload)<count*2+8: return
     if crc16(payload[:-2]) != ((payload[-2]<<8)|payload[-1]): return
     vals=[(payload[6+i*2]<<8)|payload[7+i*2] for i in range(count)]
-    # Registro 41, bit 11: uscite 220 V accese
-    if fc==4 and start<=41<start+len(vals): DATA["ac_on"]=bool(vals[41-start] & 2048)
     names={}
     for i,v in enumerate(vals):
         if start+i in REGS: names[REGS[start+i]]=v
@@ -138,11 +136,6 @@ def request_readings(client):
     topic = f"{device_id}/client/request/data"
     client.publish(topic, read_request(4,79), 0)
     client.publish(topic, read_request(3,86), 0)
-
-def ac_request(on):
-    # Scrittura del solo registro 26 (uscite 220 V)
-    b=struct.pack(">BBHH",17,6,26,1 if on else 0)
-    return b+struct.pack(">H",crc16(b))
 
 def polling_loop(client):
     # Ask the power station for fresh readings periodically so updated_at
@@ -193,29 +186,11 @@ async def readings(request):
         raise web.HTTPUnauthorized()
     return web.json_response(DATA)
 
-async def set_ac(request):
-    key=os.getenv("BRIDGE_API_KEY","")
-    supplied=request.headers.get("Authorization","").removeprefix("Bearer ")
-    if not key or not hmac.compare_digest(key,supplied):
-        raise web.HTTPUnauthorized()
-    try: on=(await request.json()).get("on")
-    except Exception: on=None
-    if not isinstance(on,bool):
-        return web.json_response({"error":"on deve essere true o false"},status=400)
-    client=mqtt_client
-    if not client or not client.is_connected() or not device_id:
-        return web.json_response({"error":"Fossibot non collegata"},status=503)
-    client.publish(f"{device_id}/client/request/data", ac_request(on), 1)
-    log.info("Fossibot AC output command: %s", on)
-    threading.Timer(2, request_readings, args=(client,)).start()
-    return web.json_response({"sent":True})
-
 async def on_startup(app):
     asyncio.create_task(startup())
 
 app=web.Application()
 app.router.add_get("/health",health)
 app.router.add_get("/api/fossibot",readings)
-app.router.add_post("/api/fossibot/ac",set_ac)
 app.on_startup.append(on_startup)
 web.run_app(app,host="0.0.0.0",port=int(os.getenv("PORT","8080")))
