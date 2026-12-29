@@ -109,15 +109,22 @@ module.exports = async function (req, res) {
   }
 
   try {
+    const requestStarted = Date.now();
+    const tokenStarted = Date.now();
     const token = await getToken();
+    console.log('[Tuya timing]', deviceName, 'token_ms=' + (Date.now() - tokenStarted));
     if (req.method === 'POST') {
       const commandPath = '/v1.0/iot-03/devices/' + encodeURIComponent(deviceId) + '/commands';
+      const commandStarted = Date.now();
       await tuyaRequest('POST', commandPath, {
         commands: [{ code: (codes[deviceName] || 'switch_1'), value: turnOn }]
       }, token);
+      console.log('[Tuya timing]', deviceName, 'command_ms=' + (Date.now() - commandStarted), 'total_before_status_ms=' + (Date.now() - requestStarted));
     }
+    const statusStarted = Date.now();
     const statusPath = '/v1.0/iot-03/devices/' + encodeURIComponent(deviceId) + '/status';
     const status = await tuyaRequest('GET', statusPath, null, token);
+    console.log('[Tuya timing]', deviceName, 'status_ms=' + (Date.now() - statusStarted), 'total_ms=' + (Date.now() - requestStarted));
     const code = codes[deviceName] || 'switch_1';
     const item = (status.result || []).find((entry) => entry.code === code) || (status.result || []).find((entry) => /^switch(_\d+)?$/.test(entry.code));
     return res.status(200).json({ device: deviceName, on: item ? item.value === true || item.value === 'true' : null, status: status.result });
