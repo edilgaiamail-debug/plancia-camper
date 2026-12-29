@@ -1,4 +1,4 @@
-import os, json, time, hmac, hashlib, asyncio, logging, struct, threading
+import os, json, time, hmac, hashlib, asyncio, logging, struct, threading, secrets
 from aiohttp import web, ClientSession
 import paho.mqtt.client as mqtt
 
@@ -63,12 +63,16 @@ async def startup():
         wanted = os.getenv("FOSSIBOT_DEVICE_ID","").replace(":","").lower()
         chosen = next((x for x in rows if wanted and x.get("device_id","").replace(":","").lower()==wanted), rows[0])
         device_id = chosen.get("device_id","").replace(":","")
-        ts = int(time.time()*1000); secret = user_id[ts%10:]
-        sig = hashlib.md5(f"timestamp={ts}&api_secret={secret}".encode()).hexdigest()
-        creds = await invoke(session,"common/emqx.getAccessToken",{"sign":sig,"timestamp":ts,"timezoneOffset":0,"device_id":chosen.get("device_id","")})
+        # Match the public Sydpower connector: request the MQTT token with no extra payload.
+        creds = await invoke(session,"common/emqx.getAccessToken")
         mqtt_data = creds.get("data",{})
-        mqtt_client = mqtt.Client(client_id=email,transport="websockets",protocol=mqtt.MQTTv311)
-        mqtt_client.username_pw_set(mqtt_data.get("access_token",""),password)
+        mqtt_token = mqtt_data.get("access_token")
+        if not mqtt_token:
+            raise RuntimeError("Fossibot MQTT token missing from cloud response")
+        # MQTT clientId and password are separate from BrightEMS account credentials.
+        mqtt_password = secrets.token_hex(12)
+        mqtt_client = mqtt.Client(client_id=f"client_{mqtt_password}",clean_session=True,transport="websockets",protocol=mqtt.MQTTv311)
+        mqtt_client.username_pw_set(mqtt_token,mqtt_password)
         mqtt_client.ws_set_options(path="/mqtt")
         mqtt_client.on_connect = on_connect
         mqtt_client.on_message = on_message
