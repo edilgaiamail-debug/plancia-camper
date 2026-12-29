@@ -7,7 +7,8 @@ module.exports = async function (req, res) {
   const key = process.env.FOSSIBOT_BRIDGE_KEY;
   if (!base || !key) return res.status(503).json({ error: 'Fossibot bridge not configured' });
   try {
-    const response = await fetch(base.replace(/\\/$/, '') + '/api/fossibot', {
+    const bridgeBase = base.endsWith('/') ? base.slice(0, -1) : base;
+    const response = await fetch(bridgeBase + '/api/fossibot', {
       headers: { Authorization: 'Bearer ' + key },
       cache: 'no-store'
     });
