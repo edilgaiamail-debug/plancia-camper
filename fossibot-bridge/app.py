@@ -65,10 +65,38 @@ async def startup():
         device_id = chosen.get("device_id","").replace(":","")
         # Match the public Sydpower connector: request the MQTT token with no extra payload.
         creds = await invoke(session,"common/emqx.getAccessToken")
-        mqtt_data = creds.get("data",{})
-        mqtt_token = mqtt_data.get("access_token")
+        # The cloud function has returned different wrapper shapes across deployments.
+        # Extract only the token value; log keys and non-secret error metadata for diagnosis.
+        def find_access_token(value):
+            if isinstance(value, dict):
+                if isinstance(value.get("access_token"), str) and value["access_token"]:
+                    return value["access_token"], value
+                for child in value.values():
+                    token, node = find_access_token(child)
+                    if token:
+                        return token, node
+            elif isinstance(value, list):
+                for child in value:
+                    token, node = find_access_token(child)
+                    if token:
+                        return token, node
+            return None, None
+        mqtt_token, token_node = find_access_token(creds)
+        def shape(value):
+            if isinstance(value, dict):
+                return {k: shape(v) for k, v in value.items() if k not in ("access_token","token","refresh_token","password","secret")}
+            if isinstance(value, list):
+                return [shape(v) for v in value[:3]]
+            if isinstance(value, str):
+                return "<string>"
+            return value
+        log.info("MQTT token API response structure: %s", json.dumps(shape(creds), ensure_ascii=True)[:3000])
         if not mqtt_token:
-            raise RuntimeError("Fossibot MQTT token missing from cloud response")
+            err = creds.get("error") if isinstance(creds, dict) else None
+            log.error("MQTT token API returned no token; error metadata: %s", json.dumps(err, ensure_ascii=True)[:1000])
+            raise RuntimeError("Fossibot MQTT token missing from cloud response; inspect sanitized API response structure")
+        mqtt_data = token_node if isinstance(token_node, dict) else {}
+        log.info("Fossibot MQTT access token received; response fields: %s", sorted(mqtt_data.keys()))
         # MQTT clientId and password are separate from BrightEMS account credentials.
         mqtt_password = secrets.token_hex(12)
         mqtt_client = mqtt.Client(client_id=f"client_{mqtt_password}",clean_session=True,transport="websockets",protocol=mqtt.MQTTv311)
