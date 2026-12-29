@@ -63,8 +63,6 @@ async def startup():
         wanted = os.getenv("FOSSIBOT_DEVICE_ID","").replace(":","").lower()
         chosen = next((x for x in rows if wanted and x.get("device_id","").replace(":","").lower()==wanted), rows[0])
         device_id = chosen.get("device_id","").replace(":","")
-        # Match the public Sydpower connector: request the MQTT token with no extra payload.
-        creds = await invoke(session,"common/emqx.getAccessToken")
         # Current BrightEMS cloud API uses getAccessToken2 with a per-user MD5 signature.
         timestamp = int(time.time() * 1000)
         api_secret = user_id[timestamp % 10:]
@@ -77,10 +75,9 @@ async def startup():
         })
         mqtt_data = creds.get("data",{})
         if not isinstance(mqtt_data, dict) or not mqtt_data.get("access_token"):
-            log.error("MQTT credential API failed; sanitized response: %s", json.dumps(shape(creds), ensure_ascii=True)[:2500])
+            log.error("MQTT credential API failed; response keys: %s", sorted(creds.keys()) if isinstance(creds,dict) else type(creds).__name__)
             raise RuntimeError("Fossibot MQTT credentials unavailable from getAccessToken2")
         mqtt_token = mqtt_data["access_token"]
-        mqtt_host = mqtt_host
         # Match the current BrightEMS connector authentication scheme.
         client_timestamp = int(time.time() * 1000)
         client_secret = user_id[client_timestamp % 10:]
