@@ -152,7 +152,7 @@ body{background:#0c0c0e}
   #card-heater{
     display:flex;position:absolute;z-index:5;
     left:66%;top:57%;transform:translate(-50%,-50%);
-    width:clamp(132px,15vw,184px);min-height:66px;
+    width:240px;min-height:66px;
     padding:10px 12px;gap:5px;flex-direction:column;justify-content:center;
     border-radius:16px;background:rgba(16,19,25,.82);
     border:1px solid rgba(255,193,94,.55);
@@ -170,16 +170,23 @@ body{background:#0c0c0e}
 
 /* Riscaldatore: temperature e tasti (comandi non ancora collegati) */
 #card-heater{pointer-events:auto!important;flex-wrap:wrap}
-.heater-temps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;text-align:center}
+.heater-temps{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:4px;width:100%;text-align:center}
 .heater-temps span{display:block;font-size:9px;color:#bdb8ae;text-transform:uppercase}
 .heater-temps b{display:block;font-size:16px;color:#fff;white-space:nowrap}
-.heater-keys{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
-.heater-keys button{min-height:40px;border-radius:10px;border:1px solid rgba(255,193,94,.5);background:rgba(255,255,255,.08);color:#fff;font:700 13px inherit;font-family:inherit;touch-action:manipulation;cursor:pointer}
+.heater-keys{display:grid;grid-template-columns:1fr 1fr;grid-gap:6px;width:100%}
+.heater-keys button{min-height:40px;border-radius:10px;border:1px solid rgba(255,193,94,.5);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:700;font-family:inherit;touch-action:manipulation;cursor:pointer}
 .heater-keys button:active{background:rgba(255,193,94,.35)}
 .heater-keys button[data-heater="down"],.heater-keys button[data-heater="up"]{font-size:20px}
 @media (orientation:landscape) and (min-width:900px) and (min-height:600px){
-  #card-heater{width:clamp(220px,21vw,260px)!important;align-items:center}
+  #card-heater{width:240px!important;align-items:center}
   #card-heater .heater-copy{align-items:center;text-align:center}
+}
+/* Safari vecchio (iPad): spazi con i margini */
+#card-heater .heater-temps,#card-heater .heater-keys{margin-top:6px}
+#card-heater .heater-state{margin-top:3px}
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
+  #card-heater{top:59%!important}
+  #card-heater .heater-art{height:70px}
 }
 </style>
 </head>
