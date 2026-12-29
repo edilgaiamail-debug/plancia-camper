@@ -124,6 +124,9 @@ def parse(payload):
         pv=max(names.get(k,0) for k in ("pv1ChargePower","pv2ChargePower","pv3ChargePower","pv4ChargePower"))
         charge=pv+sum(names.get(k,0) for k in ("dcChargePower","acChargePower","acGridPower"))
         output=max(names.get("totalOutputPower",0),names.get("acOutputPower",0)+names.get("totalDcDischargePower",0)+names.get("usbOutputPower",0))
+        log.info("Fossibot input registers: dc=%s ac=%s grid=%s pv1=%s pv2=%s pv3=%s pv4=%s",
+                 names.get("dcChargePower"), names.get("acChargePower"), names.get("acGridPower"),
+                 names.get("pv1ChargePower"), names.get("pv2ChargePower"), names.get("pv3ChargePower"), names.get("pv4ChargePower"))
         DATA.update(solar_w=pv, input_w=charge, output_w=output, ambient_temp=names.get("ambientTemp",0)/10 if "ambientTemp" in names else None)
     DATA["updated_at"]=int(time.time())
 
