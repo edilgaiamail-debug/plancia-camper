@@ -176,6 +176,12 @@ body{background:#0c0c0e}
   #card-heater .heater-temps,#card-heater .heater-keys{margin-top:0}
   #card-heater .heater-keys{grid-column:1/-1;grid-template-columns:repeat(4,1fr);margin-top:8px}
 }
+/* Foto della Fossibot, stile riquadro riscaldatore */
+#temps #card-fossibot{grid-template-columns:64px repeat(4,minmax(0,1fr));align-items:center;padding-right:14px}
+#card-fossibot .fossibot-art{grid-column:1;grid-row:1/span 2;width:64px;height:58px;object-fit:contain;filter:drop-shadow(0 0 7px rgba(255,210,150,.45))}
+#card-fossibot .sub-val{grid-column:2/-1}
+#temps #card-fossibot{border:1px solid rgba(255,193,94,.55);box-shadow:0 0 20px rgba(255,161,55,.16),inset 0 1px 0 rgba(255,255,255,.1)}
+#card-fossibot .card-title{color:#ffc15e;font-weight:700}
 </style>
 </head>
 <body>
@@ -208,7 +214,7 @@ body{background:#0c0c0e}
 <div class="card glass" id="card-cell-temp"><div class="card-title">Cellula</div><div class="big-val " id="cell-temp">--.- °C</div><div class="sub-val" id="cell-temp-state">In attesa del sensore</div></div>
 <div class="card glass" id="card-water-temp"><div class="card-title">Boiler</div><div class="big-val " id="water-temp">--.- °C</div><div class="sub-val" id="water-temp-state">In attesa del sensore</div></div>
 <div class="card glass" id="card-sensor" onclick="loadSensor(true)"><div class="card-title">Vano batterie</div><div class="big-val " id="sensor-temp">--.- °C</div><div class="sub-val" id="sensor-humidity">Umidità: -- %</div><div class="sub-val" id="sensor-state">Tocca per collegare il sensore</div></div>
-<div class="card glass" id="card-fossibot"><div class="fb"><div class="card-title">Fossibot</div><div class="big-val" id="fossibot-soc">-- %</div><div class="fb-bar"><i id="fossibot-bar"></i></div></div><div class="fb"><div class="card-title">Carica</div><div class="big-val" id="fossibot-in">-- W</div></div><div class="fb"><div class="card-title">Scarica</div><div class="big-val" id="fossibot-out">-- W</div></div><div class="fb"><div class="card-title">Solare</div><div class="big-val" id="fossibot-solar">-- W</div></div><div class="sub-val" id="fossibot-state">Dati non ancora collegati</div></div>
+<div class="card glass" id="card-fossibot"><img class="fossibot-art" src="fossibot.png" alt="Power station Fossibot"><div class="fb"><div class="card-title">Fossibot</div><div class="big-val" id="fossibot-soc">-- %</div><div class="fb-bar"><i id="fossibot-bar"></i></div></div><div class="fb"><div class="card-title">Carica</div><div class="big-val" id="fossibot-in">-- W</div></div><div class="fb"><div class="card-title">Scarica</div><div class="big-val" id="fossibot-out">-- W</div></div><div class="fb"><div class="card-title">Solare</div><div class="big-val" id="fossibot-solar">-- W</div></div><div class="sub-val" id="fossibot-state">Dati non ancora collegati</div></div>
 </div>
 <nav class="glass" id="plugs-bar">
 <div class="plug-card" onclick="togglePlug('boiler')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg></span><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Verifica...</div><button class="plug-toggle" id="btn-boiler" aria-label="Boiler" disabled onclick="togglePlug('boiler')">--</button></div>
