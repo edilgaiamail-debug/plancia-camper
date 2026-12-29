@@ -433,8 +433,38 @@ function togglePlug(name) {
   xhr.send(JSON.stringify({device:name,on:next}));
 }
 
+
+function loadFossibot() {
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', '/api/fossibot', true);
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+    var state = document.getElementById('fossibot-state');
+    if (xhr.status === 200) {
+      try {
+        var d = JSON.parse(xhr.responseText);
+        var soc = Number(d.soc), input = Number(d.input_w), output = Number(d.output_w);
+        if (d.soc !== undefined && d.soc !== null && Number.isFinite(soc)) {
+          document.getElementById('fossibot-soc').textContent = soc.toFixed(1) + ' %';
+          document.getElementById('fossibot-bar').style.width = Math.max(0, Math.min(100, soc)) + '%';
+        }
+        if (d.input_w !== undefined && d.input_w !== null && Number.isFinite(input))
+          document.getElementById('fossibot-in').textContent = Math.round(input) + ' W';
+        if (d.output_w !== undefined && d.output_w !== null && Number.isFinite(output))
+          document.getElementById('fossibot-out').textContent = Math.round(output) + ' W';
+        state.textContent = d.updated_at ? ('Aggiornato alle ' + new Date(d.updated_at * 1000).toLocaleTimeString('it-IT', {hour:'2-digit',minute:'2-digit'})) :
+          (d.connected ? 'Collegata, attendo dati' : 'Fossibot non collegata');
+      } catch(e) { state.textContent = 'Errore lettura Fossibot'; }
+    } else {
+      state.textContent = xhr.status === 503 ? 'Bridge non configurato' : 'Fossibot non raggiungibile';
+    }
+  };
+  xhr.send();
+}
+
 window.onload = function() {
   fetchVRM();
+  loadFossibot();
   plugNames.forEach(function(name) {
     var btn = document.getElementById('btn-' + name);
     btn.disabled = false;
@@ -445,6 +475,7 @@ window.onload = function() {
   loadSensor(false);
   loadThermostat();
   setInterval(fetchVRM, 30000);
+  setInterval(loadFossibot, 15000);
   setInterval(loadPlugs, 30000);
   setInterval(function() { loadSensor(false); }, 30000);
   setInterval(loadThermostat, 30000);
