@@ -35,8 +35,8 @@ h1{font-size:30px;font-weight:800;letter-spacing:-1px}h1 span{font-weight:200;op
 .plug-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:4px 0}
 .ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);transition:.3s}
 .ico svg{width:25px;height:25px;fill:none;stroke:#dbe3f3;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.plug-card:has(.on) .ico{background:linear-gradient(145deg,#ffe29a,#ffab40);box-shadow:0 0 26px rgba(255,180,70,.65)}
-.plug-card:has(.on) .ico svg{stroke:#3a2200}
+.plug-card.active .ico{background:linear-gradient(145deg,#ffe29a,#ffab40);box-shadow:0 0 26px rgba(255,180,70,.65)}
+.plug-card.active .ico svg{stroke:#3a2200}
 .plug-name{font-size:12px;font-weight:650}
 .plug-state{font-size:10px;color:#aeb8cc}
 .plug-toggle{position:absolute;inset:0;width:100%;opacity:0;pointer-events:none}\n.plug-card{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -371,6 +371,7 @@ function setPlug(name, on) {
   btn.className = 'plug-toggle' + (on ? ' on' : '');
   document.getElementById('state-' + name).textContent = on ? 'Accesa' : 'Spenta';
   btn.dataset.on = on ? 'true' : 'false';
+  btn.closest('.plug-card').classList.toggle('active', on);
 }
 function loadPlugs() {
   var accessKey = sessionStorage.getItem('planciaApiKey');
