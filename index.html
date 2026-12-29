@@ -95,6 +95,35 @@ body{background:#0c0c0e}
  body{min-height:100vh}
  @media (orientation:landscape) and (min-width:900px) and (min-height:600px){body,#dashboard{height:100vh}}
 }
+
+/* iPad orizzontale: pannello energia compatto e sei riquadri su tre righe */
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
+  #energy{
+    top:10px!important;
+    bottom:112px!important;
+    left:10px!important;
+    width:40%!important;
+    max-width:500px!important;
+    padding:10px!important;
+    gap:6px!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:auto repeat(3,minmax(0,1fr))!important;
+    align-content:stretch!important;
+    overflow:hidden;
+  }
+  #energy header{min-height:30px}
+  #energy h1{font-size:25px}
+  #energy .card{padding:6px 8px!important;min-height:0}
+  #energy .card>.art{width:58px!important;height:82px!important}
+  #energy .card:not(.battery)>.art{height:clamp(42px,8vh,64px)!important}
+  #energy .big-val{font-size:clamp(22px,2.4vw,29px)}
+  #energy .sub-val{font-size:9px}
+  #plugs-bar{bottom:8px!important;left:10px!important;right:10px!important;padding:7px!important}
+  #plugs-bar .ico{width:44px;height:44px}
+}
+/* Animazione del livello batteria più compatibile con Safari/iPad */
+.wave{transform-box:fill-box;transform-origin:center;will-change:transform}
+.level{will-change:transform}
 </style>
 </head>
 <body>
