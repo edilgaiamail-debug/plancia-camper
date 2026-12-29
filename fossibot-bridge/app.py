@@ -127,13 +127,34 @@ def parse(payload):
         DATA.update(solar_w=pv, input_w=charge, output_w=output, ambient_temp=names.get("ambientTemp",0)/10 if "ambientTemp" in names else None)
     DATA["updated_at"]=int(time.time())
 
+def request_readings(client):
+    if not client.is_connected() or not device_id:
+        return
+    topic = f"{device_id}/client/request/data"
+    client.publish(topic, read_request(4,79), 0)
+    client.publish(topic, read_request(3,86), 0)
+
+def polling_loop(client):
+    # Ask the power station for fresh readings periodically so updated_at
+    # reflects new telemetry, not merely repeated HTTP page refreshes.
+    while client.is_connected():
+        time.sleep(30)
+        try:
+            request_readings(client)
+        except Exception as exc:
+            log.warning("Fossibot periodic poll failed: %s", type(exc).__name__)
+
 def on_connect(client,userdata,flags,rc):
+    global poller_started
     if rc: log.error("MQTT connection error %s",rc); return
     DATA["connected"]=True
     log.info("MQTT connected successfully; subscribing to Fossibot responses")
     client.subscribe([(f"{device_id}/device/response/state",0),(f"{device_id}/device/response/client/+",0)])
-    client.publish(f"{device_id}/client/request/data",read_request(4,79),0)
-    client.publish(f"{device_id}/client/request/data",read_request(3,86),0)
+    request_readings(client)
+    if not poller_started:
+        poller_started = True
+        threading.Thread(target=polling_loop, args=(client,), daemon=True).start()
+        log.info("Fossibot periodic telemetry polling started (30s)")
 
 def on_disconnect(client,userdata,rc):
     DATA["connected"]=False
