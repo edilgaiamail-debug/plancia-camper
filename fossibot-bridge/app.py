@@ -10,7 +10,6 @@ CLIENT_SECRET = "5rCEdl/nx7IgViBe4QYRiQ=="
 API_URL = "https://api.next.bspapp.com/client"
 MQTT_BROKER = "mqtt.sydpower.com"
 MQTT_PORT = 8083
-MQTT_PASSWORD = "client123"
 CLIENT_INFO = {"PLATFORM":"app","OS":"android","APPID":"__UNI__55F5E7F","DEVICEID":"621DF9EDD14684453E5099DCF6B8D26B","channel":"google","scene":1001,"uniPlatform":"app","browserName":"chrome","deviceBrand":"google","appId":"__UNI__55F5E7F","appWgtVersion":"1.5.9","osVersion":"16","romName":"Android","deviceModel":"sdk_gphone64_arm64","browserVersion":"145.0.7632.120","deviceType":"phone","deviceId":"621DF9EDD14684453E5099DCF6B8D26B","ua":"Mozilla/5.0 (Linux; Android 16; sdk_gphone64_arm64)","appName":"BrightEMS","uniRuntimeVersion":"5.01","romVersion":"16","appVersion":"1.5.9","osName":"android","appVersionCode":159,"appLanguage":"en","uniCompilerVersion":"5.01","locale":"en","LOCALE":"en"}
 
 DATA = {"connected": False, "online": False, "updated_at": None}
@@ -66,10 +65,10 @@ async def startup():
         device_id = chosen.get("device_id","").replace(":","")
         ts = int(time.time()*1000); secret = user_id[ts%10:]
         sig = hashlib.md5(f"timestamp={ts}&api_secret={secret}".encode()).hexdigest()
-        creds = await invoke(session,"common/emqx.getAccessToken2",{"sign":sig,"timestamp":ts,"timezoneOffset":0,"device_id":chosen.get("device_id","")})
+        creds = await invoke(session,"common/emqx.getAccessToken",{"sign":sig,"timestamp":ts,"timezoneOffset":0,"device_id":chosen.get("device_id","")})
         mqtt_data = creds.get("data",{})
-        mqtt_client = mqtt.Client(client_id=f"plancia_{user_id}_{ts}",transport="websockets",protocol=mqtt.MQTTv311)
-        mqtt_client.username_pw_set(mqtt_data.get("access_token",""),MQTT_PASSWORD)
+        mqtt_client = mqtt.Client(client_id=email,transport="websockets",protocol=mqtt.MQTTv311)
+        mqtt_client.username_pw_set(mqtt_data.get("access_token",""),password)
         mqtt_client.ws_set_options(path="/mqtt")
         mqtt_client.on_connect = on_connect
         mqtt_client.on_message = on_message
