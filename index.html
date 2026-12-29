@@ -167,6 +167,20 @@ body{background:#0c0c0e}
 /* Animazione del livello batteria più compatibile con Safari/iPad */
 .wave{transform-box:fill-box;transform-origin:center;will-change:transform}
 .level{will-change:transform}
+
+/* Riscaldatore: temperature e tasti (comandi non ancora collegati) */
+#card-heater{pointer-events:auto!important;flex-wrap:wrap}
+.heater-temps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;text-align:center}
+.heater-temps span{display:block;font-size:9px;color:#bdb8ae;text-transform:uppercase}
+.heater-temps b{display:block;font-size:16px;color:#fff;white-space:nowrap}
+.heater-keys{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.heater-keys button{min-height:40px;border-radius:10px;border:1px solid rgba(255,193,94,.5);background:rgba(255,255,255,.08);color:#fff;font:700 13px inherit;font-family:inherit;touch-action:manipulation;cursor:pointer}
+.heater-keys button:active{background:rgba(255,193,94,.35)}
+.heater-keys button[data-heater="down"],.heater-keys button[data-heater="up"]{font-size:20px}
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
+  #card-heater{width:clamp(220px,21vw,260px)!important;align-items:center}
+  #card-heater .heater-copy{align-items:center;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -182,7 +196,18 @@ body{background:#0c0c0e}
 <div id="hero" role="img" aria-label="Il camper di notte"></div>
 <div class="glass" id="card-heater">
 <img class="heater-art" src="riscaldatore.png" alt="Riscaldatore a gasolio VEVOR">
-<div class="heater-copy"><div class="heater-title">Riscaldatore VEVOR</div><div class="heater-state">Controllo in preparazione</div></div>
+<div class="heater-copy"><div class="heater-title">Riscaldatore VEVOR</div><div class="heater-state" id="heater-state" aria-live="polite">Non ancora collegato</div></div>
+<div class="heater-temps">
+  <div><span>Ambiente</span><b id="heater-room">-- °C</b></div>
+  <div><span>Impostata</span><b id="heater-set">-- °C</b></div>
+  <div><span>Riscaldatore</span><b id="heater-body">-- °C</b></div>
+</div>
+<div class="heater-keys">
+  <button type="button" data-heater="on">Accendi</button>
+  <button type="button" data-heater="off">Spegni</button>
+  <button type="button" data-heater="down" aria-label="Abbassa la temperatura">−</button>
+  <button type="button" data-heater="up" aria-label="Alza la temperatura">+</button>
+</div>
 </div>
 <div id="temps">
 <div class="card glass" id="card-cell-temp"><div class="card-title">Cellula</div><div class="big-val " id="cell-temp">--.- °C</div><div class="sub-val" id="cell-temp-state">In attesa del sensore</div></div>
@@ -618,6 +643,12 @@ add('card-water-temp','<svg class="art" viewBox="0 0 50 80"><clipPath id="tank">
 var b=$('btn-boiler');function heat(){$('card-water-temp').classList.toggle('boiling',b.classList.contains('on'))}
 new MutationObserver(heat).observe(b,{attributes:true});heat();
 })();
+</script>
+<script>
+/* Finché il Bluetooth del riscaldatore non è collegato i tasti avvisano soltanto */
+document.querySelectorAll('[data-heater]').forEach(b=>b.addEventListener('click',()=>{
+  document.getElementById('heater-state').textContent='Comando non inviato: manca il collegamento';
+}));
 </script>
 </body>
 </html>
