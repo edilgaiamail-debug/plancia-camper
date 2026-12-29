@@ -408,11 +408,15 @@ function togglePlug(name) {
     return;
   }
   var btn = document.getElementById('btn-' + name);
-  var next = btn.dataset.on !== 'true';
+  var previous = btn.dataset.on === 'true';
+  var next = !previous;
+  // Update the interface immediately; the cloud command is confirmed below.
+  setPlug(name, next);
   btn.disabled = true;
-  btn.textContent = '...';
+  document.getElementById('state-' + name).textContent = 'Invio comando...';
   var xhr = new XMLHttpRequest();
   xhr.open('POST', '/api/tuya', true);
+  xhr.timeout = 12000;
   xhr.setRequestHeader('Content-Type', 'application/json');
   xhr.setRequestHeader('x-plancia-key', sessionStorage.getItem('planciaApiKey') || '');
   xhr.onreadystatechange = function() {
@@ -420,15 +424,28 @@ function togglePlug(name) {
     if (xhr.status === 200) {
       try {
         var data = JSON.parse(xhr.responseText);
+        // The command was accepted. Keep the instant visual state unless
+        // Tuya returned a definite state; refresh the authoritative state shortly.
         if (typeof data.on === 'boolean') setPlug(name, data.on);
-        else { btn.disabled = false; btn.textContent = '??'; }
-      } catch(e) { btn.disabled = false; btn.textContent = '??'; }
+        else setPlug(name, next);
+        btn.disabled = false;
+        document.getElementById('state-' + name).textContent = 'Comando inviato';
+        window.setTimeout(function() { loadPlugs(); }, 2500);
+      } catch(e) {
+        btn.disabled = false;
+        document.getElementById('state-' + name).textContent = 'Stato da verificare';
+        window.setTimeout(function() { loadPlugs(); }, 2500);
+      }
     } else {
-      btn.disabled = false;
-      btn.textContent = btn.dataset.on === 'true' ? 'ON' : 'OFF';
+      setPlug(name, previous);
       if (xhr.status === 401) sessionStorage.removeItem('planciaApiKey');
       document.getElementById('state-' + name).textContent = xhr.status === 401 ? 'Codice errato: riapri Prese LSC' : 'Comando non riuscito';
     }
+  };
+  xhr.ontimeout = function() {
+    btn.disabled = false;
+    document.getElementById('state-' + name).textContent = 'Nessuna conferma: verifica stato';
+    window.setTimeout(function() { loadPlugs(); }, 2500);
   };
   xhr.send(JSON.stringify({device:name,on:next}));
 }
