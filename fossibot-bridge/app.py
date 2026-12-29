@@ -65,42 +65,29 @@ async def startup():
         device_id = chosen.get("device_id","").replace(":","")
         # Match the public Sydpower connector: request the MQTT token with no extra payload.
         creds = await invoke(session,"common/emqx.getAccessToken")
-        # The cloud function has returned different wrapper shapes across deployments.
-        # Extract only the token value; log keys and non-secret error metadata for diagnosis.
-        def find_access_token(value):
-            if isinstance(value, dict):
-                if isinstance(value.get("access_token"), str) and value["access_token"]:
-                    return value["access_token"], value
-                for child in value.values():
-                    token, node = find_access_token(child)
-                    if token:
-                        return token, node
-            elif isinstance(value, list):
-                for child in value:
-                    token, node = find_access_token(child)
-                    if token:
-                        return token, node
-            return None, None
-        mqtt_token, token_node = find_access_token(creds)
-        def shape(value):
-            if isinstance(value, dict):
-                return {k: shape(v) for k, v in value.items() if k not in ("access_token","token","refresh_token","password","secret")}
-            if isinstance(value, list):
-                return [shape(v) for v in value[:3]]
-            if isinstance(value, str):
-                return "<string>"
-            return value
-        log.info("MQTT token API response structure: %s", json.dumps(shape(creds), ensure_ascii=True)[:3000])
-        if not mqtt_token:
-            err = creds.get("error") if isinstance(creds, dict) else None
-            log.error("MQTT token API returned no token; error metadata: %s", json.dumps(err, ensure_ascii=True)[:1000])
-            raise RuntimeError("Fossibot MQTT token missing from cloud response; inspect sanitized API response structure")
-        mqtt_data = token_node if isinstance(token_node, dict) else {}
-        log.info("Fossibot MQTT access token received; response fields: %s", sorted(mqtt_data.keys()))
-        # MQTT clientId and password are separate from BrightEMS account credentials.
-        mqtt_password = secrets.token_hex(12)
-        mqtt_client = mqtt.Client(client_id=f"client_{mqtt_password}",clean_session=True,transport="websockets",protocol=mqtt.MQTTv311)
-        mqtt_client.username_pw_set(mqtt_token,mqtt_password)
+        # Current BrightEMS cloud API uses getAccessToken2 with a per-user MD5 signature.
+        timestamp = int(time.time() * 1000)
+        api_secret = user_id[timestamp % 10:]
+        mqtt_sign = hashlib.md5(f"timestamp={timestamp}&api_secret={api_secret}".encode()).hexdigest()
+        creds = await invoke(session,"common/emqx.getAccessToken2",{
+            "sign": mqtt_sign,
+            "timestamp": timestamp,
+            "timezoneOffset": 0,
+            "device_id": chosen.get("device_id","")
+        })
+        mqtt_data = creds.get("data",{})
+        if not isinstance(mqtt_data, dict) or not mqtt_data.get("access_token"):
+            log.error("MQTT credential API failed; sanitized response: %s", json.dumps(shape(creds), ensure_ascii=True)[:2500])
+            raise RuntimeError("Fossibot MQTT credentials unavailable from getAccessToken2")
+        mqtt_token = mqtt_data["access_token"]
+        mqtt_host = mqtt_host
+        # Match the current BrightEMS connector authentication scheme.
+        client_timestamp = int(time.time() * 1000)
+        client_secret = user_id[client_timestamp % 10:]
+        client_hash = hashlib.md5(f"timestamp={client_timestamp}&api_secret={client_secret}".encode()).hexdigest()
+        mqtt_client_id = f"client_{user_id}_{client_hash}_{client_timestamp}"
+        mqtt_client = mqtt.Client(client_id=mqtt_client_id,clean_session=True,transport="websockets",protocol=mqtt.MQTTv311)
+        mqtt_client.username_pw_set(mqtt_token,"client123")
         mqtt_client.ws_set_options(path="/mqtt")
         mqtt_client.on_connect = on_connect
         mqtt_client.on_message = on_message
