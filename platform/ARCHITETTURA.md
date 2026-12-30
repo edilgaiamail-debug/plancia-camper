@@ -201,3 +201,15 @@ Prima del deploy:
 4. Eseguire i test con un account VRM dedicato e poi distribuire la funzione.
 
 La funzione non è stata ancora deployata: senza il secret di cifratura risponde intenzionalmente con HTTP 503. Non è stato eseguito alcun test con token VRM reale.
+
+
+### UI VRM e selezione installazione
+
+L'area personale include ora i controlli per inserire il Personal Access Token, avviare la verifica, visualizzare le installazioni restituite da Victron e selezionarne una. Il campo token viene svuotato al termine della richiesta e non viene salvato in localStorage/sessionStorage.
+
+Sono stati aggiunti i sorgenti:
+- `connect-vrm`: verifica token, recupera installazioni, cifra e salva il token.
+- `get-vrm-connection`: restituisce soltanto lo stato e i metadati non segreti del collegamento.
+- `select-vrm-installation`: ricontrolla che l'installazione appartenga all'account VRM collegato prima di salvarla.
+
+La colonna `selected_installation_name` è stata aggiunta al database per conservare il nome mostrato in UI. Nessuna di queste tre funzioni è ancora stata deployata. La UI non è quindi attiva in produzione e non è stata eseguita una prova end-to-end.
