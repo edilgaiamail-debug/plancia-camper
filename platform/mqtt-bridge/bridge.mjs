@@ -159,7 +159,7 @@ async function shutdown() {
   stopped = true;
   if (retryTimer) clearTimeout(retryTimer);
   try { await queueWrite; } catch (error) {
-    process.stderr.write('Coda non salvata correttamente: ' + error.message + '\\n');
+    process.stderr.write('Coda non salvata correttamente: ' + error.message + '\n');
   }
   client.end(true);
   process.exit(0);
