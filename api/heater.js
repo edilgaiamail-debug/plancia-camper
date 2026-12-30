@@ -1,7 +1,7 @@
 // Scambio tra plancia e scheda ESP32 del riscaldatore (memoria: Upstash Redis).
 const crypto = require('crypto');
 
-const ACTIONS = ['on', 'off', 'up', 'down'];
+const ACTIONS = ['on', 'off', 'tup', 'tdown', 'vup', 'vdown'];
 
 async function redis(command) {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;

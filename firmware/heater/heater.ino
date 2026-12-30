@@ -65,12 +65,21 @@ void execute(const String &action) {
   HeaterStatus s = st;
   if (action == "on" && !s.on) send(CMD_POWER, 1);
   else if (action == "off" && s.on) send(CMD_POWER, 0);
-  else if (action == "up" || action == "down") {
-    int delta = action == "up" ? 1 : -1;
-    if (s.mode == MODE_TEMP && s.setTemp >= 0) {
+  else if (action == "tup" || action == "tdown" || action == "vup" || action == "vdown") {
+    bool temp = action[0] == 't';
+    int mode = temp ? MODE_TEMP : MODE_LEVEL;
+    if (s.mode != mode) {              // prima passa alla modalita' giusta, poi rilegge
+      uint32_t before = stAt;
+      send(CMD_MODE, mode);
+      delay(700); send(CMD_STATUS, 0); delay(900);
+      if (stAt == before || st.mode != mode) return;
+      s = st;
+    }
+    int delta = action.endsWith("up") ? 1 : -1;
+    if (temp && s.setTemp >= 0) {
       int t = clampi(s.setTemp + delta, 8, 36);
       send(CMD_SET, s.fahrenheit ? (t * 9 + 2) / 5 + 32 : t);
-    } else if (s.level >= 0) send(CMD_SET, clampi(s.level + delta, 1, 10));
+    } else if (!temp && s.level >= 0) send(CMD_SET, clampi(s.level + delta, 1, 10));
   } else return;
   delay(500);
   send(CMD_STATUS, 0);
