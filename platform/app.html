@@ -116,6 +116,7 @@ async function showApp(user){
   if(profileError) throw profileError;
   await loadPlan();
   await loadCampers();
+  startTelemetryRealtime();
 }
 async function loadPlan(){
   const {data,error}=await supabase.from('entitlements').select('plan,status,current_period_end').eq('user_id',currentUser.id).maybeSingle();
@@ -125,6 +126,30 @@ async function loadPlan(){
   el('planBadge').title=isPro?'Abbonamento PRO attivo':'Piano gratuito';
 }
 let campersCache=[];
+let visibleDeviceIds=new Set();
+let telemetryChannel=null;
+let realtimeReloadTimer=null;
+function stopTelemetryRealtime(){
+  if(realtimeReloadTimer){clearTimeout(realtimeReloadTimer);realtimeReloadTimer=null;}
+  if(telemetryChannel){supabase.removeChannel(telemetryChannel);telemetryChannel=null;}
+}
+function startTelemetryRealtime(){
+  stopTelemetryRealtime();
+  if(!currentUser)return;
+  telemetryChannel=supabase.channel('telemetry-live-'+currentUser.id)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'telemetry'},payload=>{
+      const deviceId=payload.new?.device_id;
+      if(!deviceId||!visibleDeviceIds.has(deviceId))return;
+      if(realtimeReloadTimer)clearTimeout(realtimeReloadTimer);
+      realtimeReloadTimer=setTimeout(()=>{
+        realtimeReloadTimer=null;
+        loadDevices().catch(error=>say('deviceMessage',error.message||'Aggiornamento in tempo reale non riuscito.',true));
+      },350);
+    })
+    .subscribe(status=>{
+      if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')say('deviceMessage','Aggiornamento in tempo reale non disponibile: usa Aggiorna letture.',true);
+    });
+}
 async function loadCampers(){
   const {data,error}=await supabase.from('campers').select('id,name,manufacturer,model,year,created_at').order('created_at',{ascending:false});
   if(error) throw error;
@@ -150,6 +175,7 @@ async function loadDevices(){
   const list=el('deviceList');list.replaceChildren();
   if(!data.length){const empty=document.createElement('div');empty.className='camper muted';empty.textContent='Nessun dispositivo registrato per questo camper.';list.append(empty);return;}
   const ids=data.map(device=>device.id);
+  visibleDeviceIds=new Set(ids);
   const {data:readings,error:telemetryError}=await supabase.from('telemetry').select('device_id,metric,value_numeric,value_text,unit,recorded_at,metadata').in('device_id',ids).order('recorded_at',{ascending:false}).limit(150);
   if(telemetryError)throw telemetryError;
   const latest=new Map();
@@ -237,10 +263,10 @@ el('camperForm').addEventListener('submit',async event=>{
 el('signOut').addEventListener('click',async()=>{
   const {error}=await supabase.auth.signOut();
   if(error){say('camperMessage',error.message,true);return;}
-  currentUser=null;el('appPanel').classList.add('hidden');el('authPanel').classList.remove('hidden');el('authForm').reset();setMode('login');
+  stopTelemetryRealtime();visibleDeviceIds.clear();currentUser=null;el('appPanel').classList.add('hidden');el('authPanel').classList.remove('hidden');el('authForm').reset();setMode('login');
 });
 supabase.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_OUT'){currentUser=null;el('appPanel').classList.add('hidden');el('authPanel').classList.remove('hidden');}
+  if(event==='SIGNED_OUT'){stopTelemetryRealtime();visibleDeviceIds.clear();currentUser=null;el('appPanel').classList.add('hidden');el('authPanel').classList.remove('hidden');}
 });
 const {data:{session}}=await supabase.auth.getSession();
 if(session?.user){try{await showApp(session.user);}catch(error){say('authMessage',error.message||'Errore nel caricamento profilo.',true);}}
