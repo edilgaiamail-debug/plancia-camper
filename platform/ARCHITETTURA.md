@@ -90,6 +90,26 @@ Rischi/residui aperti:
 4. Le policy UPDATE non offrono una policy DELETE per devices/layouts; la UI non presenta cancellazione. Se si aggiungerà la cancellazione, definire policy ownership esplicita e comportamento sui token.
 5. Le preferenze layout verificano ownership del layout ma non il piano. La UI FREE forza Adria 1989 e la policy blocca la creazione/modifica di layout non ammessi; in un successivo hardening va aggiunta una verifica server-side anche sul riferimento `active_layout_id` per impedire riferimenti residui a layout PRO dopo downgrade.
 
+## Specifiche VRM verificate — 30 dicembre 2026
+
+La documentazione ufficiale Victron VRM API v2 è stata consultata:
+- Base URL: `https://vrmapi.victronenergy.com/v2`.
+- Gli endpoint che richiedono autenticazione usano l'header `x-authorization`.
+- Il formato attuale per i Personal Access Token è `Token <token_value>`; i Bearer token sono indicati da Victron come deprecati dal 1 giugno 2026. La nuova integrazione deve quindi usare access token personali, non login con email/password e non il vecchio Bearer.
+- I token personali si creano nell'account VRM dell'utente; vanno richiesti separatamente per ogni utente e conservati soltanto lato server.
+- Limite documentato predefinito: finestra mobile di 200 richieste, con rimozione di una richiesta ogni 0,33 secondi (circa 3 richieste al secondo in media). Gestire HTTP 429 e rispettare `Retry-After`.
+- Victron precisa che l'API è pubblicamente documentata ma non offre supporto ordinario agli sviluppatori terzi, salvo casi specifici. È quindi necessario progettare retry, diagnostica e fallback senza dipendere da garanzie di supporto.
+
+Conseguenze per l'implementazione:
+1. Integrare un flusso di collegamento per utente che chieda di creare un Personal Access Token VRM e lo invii al backend in modo sicuro.
+2. Cifrare il token a riposo e associare ogni credenziale al proprietario; non usare il token VRM personale del proprietario della piattaforma per gli altri account.
+3. Verificare tramite API l'identità/account e le installazioni effettivamente accessibili dall'utente, poi permettergli di selezionare la propria installazione.
+4. Recuperare i dati SmartShunt dai diagnostici/statistiche dell'installazione e normalizzare SOC, tensione, corrente e potenza; verificare sul campo i nomi/ID diagnostici effettivi per i diversi GX/SmartShunt.
+5. Polling server-side prudente, cache e aggiornamento differenziale; rispettare il limite API e il `Retry-After`.
+6. Testare con un account VRM separato e un impianto reale prima di dichiarare supportata l'integrazione.
+
+Fonte primaria: documentazione ufficiale [Victron VRM API](https://vrm-api-docs.victronenergy.com/). La documentazione riporta anche il limite richieste e il formato del token.
+
 ## Integrazione SmartShunt — progettazione necessaria
 La prima integrazione FREE sarà SmartShunt/Victron. Prima di scrivere il connettore bisogna definire il percorso reale dei dati:
 - verificare quali apparati Victron dell'utente finale rendono il dato SmartShunt disponibile su VRM (ad esempio tramite GX/GlobalLink, se compatibile);
