@@ -310,6 +310,9 @@ supabase.auth.onAuthStateChange((event,session)=>{
 if(new URLSearchParams(window.location.search).get('mode')==='recovery'){
   el('recoveryForm').classList.remove('hidden');
 }
+const requestedMode=new URLSearchParams(window.location.search).get('mode');
+if(requestedMode==='signup')setMode('signup');
+else setMode('login');
 const {data:{session}}=await supabase.auth.getSession();
 if(session?.user){try{await showApp(session.user);}catch(error){say('authMessage',error.message||'Errore nel caricamento profilo.',true);}}
 </script>
