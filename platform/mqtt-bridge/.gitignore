@@ -1,0 +1,8 @@
+# Local secrets and runtime data
+.env
+.env.*
+!.env.example
+node_modules/
+platform/mqtt-bridge/node_modules/
+platform/mqtt-bridge/mqtt-queue.json
+platform/mqtt-bridge/mqtt-queue.json.tmp
