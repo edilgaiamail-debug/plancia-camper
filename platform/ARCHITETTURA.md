@@ -55,7 +55,7 @@ Prima di rendere disponibile la piattaforma occorre:
 5. verificare ownership e piano in ogni Edge Function, senza fidarsi di `user_id`, categoria o provider inviati dal browser;
 6. aggiungere test automatici per tentativi di bypass, accesso incrociato tra utenti e token revocati.
 
-Non considerare il gating FREE/PRO completo finché i controlli server-side e i test non sono superati.
+Audit Edge Functions completato: `create-device-ingest-token` verifica sessione e proprietà del dispositivo ma non controlla il piano; `generate-demo-telemetry` verifica sessione, proprietà e flag demo ma non controlla il piano; `ingest-device-telemetry` autentica il token del dispositivo e valida il payload ma non verifica il piano o la categoria del dispositivo. La policy RLS `devices_owner_all` applica la proprietà del camper ma non limita l'inserimento/modifica in base all'entitlement. Quindi il gate FREE/PRO è attualmente incompleto sia per il database sia per gli endpoint.\n\nNon considerare il gating FREE/PRO completo finché i controlli server-side e i test non sono superati.
 
 ## Integrazione SmartShunt — progettazione necessaria
 La prima integrazione FREE sarà SmartShunt/Victron. Prima di scrivere il connettore bisogna definire il percorso reale dei dati:
