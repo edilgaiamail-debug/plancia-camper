@@ -114,15 +114,15 @@ Fonte primaria: documentazione ufficiale [Victron VRM API](https://vrm-api-docs.
 
 Il database corrente non contiene ancora una relazione account VRM→utente. `private.device_credentials` è legata a `device_id` e non va riutilizzata per conservare un token che appartiene all'account VRM e può autorizzare più installazioni.
 
-Modello da introdurre prima del connettore:
-- `private.vrm_connections`: una riga per utente, con `user_id` univoco, `vrm_user_id`, stato connessione, installazione selezionata, timestamp ultimo sync ed eventuale codice errore non sensibile.
-- Token VRM cifrato in una colonna dedicata `token_ciphertext`, con versione chiave; mai token in chiaro in tabelle pubbliche, log, telemetria o browser.
-- Nessun grant diretto a `anon` o `authenticated`; accesso soltanto da Edge Functions con secret/service key.
+Struttura predisposta sul database il 30 dicembre 2026:
+- `public.vrm_connections`: una riga per utente, con `user_id` univoco, `vrm_user_id`, stato connessione, installazione selezionata, timestamp ultimo sync ed eventuale codice errore non sensibile.
+- Token VRM cifrato nella colonna `token_ciphertext`, con versione chiave; mai token in chiaro in tabelle accessibili al browser, log o telemetria.
+- RLS attivo; `anon` e `authenticated` non hanno privilegi SELECT/INSERT/UPDATE/DELETE. Solo `service_role` ha i privilegi CRUD, per l'uso dalle Edge Functions.
 - Cifratura applicativa AES-GCM in Edge Function con chiave indipendente conservata nei Supabase Function Secrets (es. `VRM_TOKEN_ENCRYPTION_KEY`), generata casualmente e codificata base64. La chiave non va committata né mostrata al client.
 - La funzione di collegamento verifica il Personal Access Token con una chiamata di sola lettura a VRM prima di salvarlo. Una funzione separata restituisce all'utente soltanto l'elenco delle installazioni accessibili e gli consente di scegliere quella corretta.
 - L'associazione tra installazione e device batteria va registrata con identificatore VRM e camper proprietario; la selezione non deve accettare ID installazione non appartenenti all'account collegato.
 
-Non è stata ancora creata la tabella né configurata la chiave di cifratura: questa sezione è una specifica di implementazione, non una funzionalità già attiva. Il progetto Supabase ha inoltre una modifica di ottobre 2026: nuove tabelle in `public` possono non essere esposte automaticamente al Data API; i segreti resteranno nello schema `private` e non verranno esposti al browser.
+La tabella è stata creata con migration `create_server_only_vrm_connections` e i privilegi sono stati verificati direttamente su PostgreSQL. La chiave di cifratura non è ancora stata configurata e non è stata implementata alcuna funzione di collegamento: la connessione VRM non è ancora utilizzabile. Il progetto Supabase ha inoltre una modifica di ottobre 2026: nuove tabelle in `public` possono non essere esposte automaticamente al Data API; i segreti resteranno nello schema `private` e non verranno esposti al browser.
 
 ### Flusso di collegamento previsto
 1. L'utente apre "Collega Victron VRM" e incolla il proprio Personal Access Token creato nel portale VRM.
