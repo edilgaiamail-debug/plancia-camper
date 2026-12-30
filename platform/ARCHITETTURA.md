@@ -68,6 +68,28 @@ Il frontend mostra ora le limitazioni FREE/PRO e disabilita le categorie, i prov
 - Il gating non va considerato collaudato finché non vengono eseguiti test con account FREE e PRO e tentativi di bypass.
 - Gli advisor Supabase hanno segnalato tabelle RLS senza policy per `public.device_ingest_tokens` e `private.device_credentials`. La verifica dei privilegi ha confermato che `anon` e `authenticated` non hanno SELECT/INSERT/UPDATE/DELETE; `service_role` ha i privilegi completi su `device_ingest_tokens`. Su `private.device_credentials` i tre ruoli verificati non hanno privilegi diretti. Le tabelle restano quindi non accessibili direttamente ai client; verificare l'eventuale uso futuro di `device_credentials` tramite backend prima di abilitarlo.
 
+## Verifica sicurezza database ed Edge Functions — 30 dicembre 2026
+
+Controllo RLS ripetuto direttamente su `pg_policies`: le tabelle esposte hanno policy di lettura/proprietà e, per devices/layouts, policy di scrittura legate al piano. Non sono emerse policy permissive aggiuntive sulle tabelle controllate. `telemetry` espone SELECT al proprietario tramite devices/campers; l'ingest scrive tramite backend privilegiato.
+
+Controllo privilegi diretti:
+- `public.device_ingest_tokens`: `anon` e `authenticated` non hanno SELECT/INSERT/UPDATE/DELETE; `service_role` ha i privilegi necessari.
+- `private.device_credentials`: i ruoli `anon`, `authenticated` e `service_role` verificati non hanno privilegi diretti. La tabella non è attualmente usata dalle funzioni di ingest verificate; prima di usarla va definito un accesso backend esplicito e minimo.
+- Gli advisor continuano a segnalare due INFO `rls_enabled_no_policy` per queste tabelle. L'avviso è coerente con tabelle volutamente non accessibili direttamente; non sono state aggiunte policy permissive solo per silenziare il controllo.
+
+Verifiche del codice Edge Function:
+- `create-device-ingest-token`: sessione verificata con `auth.getUser`, lettura device con client utente/RLS, entitlement verificato prima di creare il token.
+- `generate-demo-telemetry`: sessione e device verificati con client utente/RLS, entitlement e flag demo verificati; cooldown di 15 secondi.
+- `ingest-device-telemetry`: token `pc1_` verificato tramite hash SHA-256, credenziale attiva, device/camper/owner recuperati lato server, entitlement del proprietario verificato prima dell'inserimento; payload limitato a 16 KB e 20 metriche.
+- Le funzioni risultano ACTIVE nelle versioni documentate. La verifica del sorgente non equivale a test runtime end-to-end.
+
+Rischi/residui aperti:
+1. L'endpoint di ingest non ha ancora un rate limit distribuito per token/IP; il limite dimensione/numero metriche non sostituisce un rate limit.
+2. CORS dell'endpoint di ingest usa origine `*`. L'autorizzazione si basa sul token segreto del dispositivo, non sui cookie browser; per un gateway server-to-server è accettabile come configurazione iniziale, ma prima di esporre un client web diretto va ristretto.
+3. Il test di accesso incrociato, token revocato, downgrade PRO→FREE e scadenza entitlement richiede account e dispositivi di test; non è stato eseguito.
+4. Le policy UPDATE non offrono una policy DELETE per devices/layouts; la UI non presenta cancellazione. Se si aggiungerà la cancellazione, definire policy ownership esplicita e comportamento sui token.
+5. Le preferenze layout verificano ownership del layout ma non il piano. La UI FREE forza Adria 1989 e la policy blocca la creazione/modifica di layout non ammessi; in un successivo hardening va aggiunta una verifica server-side anche sul riferimento `active_layout_id` per impedire riferimenti residui a layout PRO dopo downgrade.
+
 ## Integrazione SmartShunt — progettazione necessaria
 La prima integrazione FREE sarà SmartShunt/Victron. Prima di scrivere il connettore bisogna definire il percorso reale dei dati:
 - verificare quali apparati Victron dell'utente finale rendono il dato SmartShunt disponibile su VRM (ad esempio tramite GX/GlobalLink, se compatibile);
