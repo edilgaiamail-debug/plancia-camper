@@ -39,3 +39,18 @@ Publish JSON with a `metrics` array, containing 1–20 metric objects accepted b
 - No distributed rate limit or remote device control is implemented.
 
 Install the `mqtt` npm dependency and run with a supported Node.js version that provides `fetch` and `AbortSignal.timeout`.
+
+## Run with Docker Compose
+
+1. Copy `.env.example` to `.env` on the host and enter the broker URL, topic, and device token there. Do not commit the real `.env`.
+2. From this directory run:
+
+```sh
+docker compose -f compose.yaml up -d --build
+docker compose -f compose.yaml logs -f
+```
+
+3. The named volume `mqtt_bridge_data` stores the persistent queue at `/data/mqtt-queue.json`. Back up this volume if queued readings must survive host loss.
+4. To stop the bridge: `docker compose -f compose.yaml down`. Do not add `-v` unless you intentionally want to delete the saved queue.
+
+The container runs as the non-root `node` user, drops Linux capabilities, uses a read-only root filesystem, and keeps writable queue data in its named volume.
