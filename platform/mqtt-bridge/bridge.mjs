@@ -21,7 +21,7 @@ let queueWrite = Promise.resolve();
 async function persistQueue() {
   const snapshot = JSON.stringify({ version: 1, saved_at: new Date().toISOString(), messages: queue });
   const tempFile = queueFile + '.tmp';
-  queueWrite = queueWrite.then(async () => {
+  queueWrite = queueWrite.catch(() => {}).then(async () => {
     await mkdir(dirname(queueFile), { recursive: true });
     await writeFile(tempFile, snapshot, { encoding: 'utf8', mode: 0o600 });
     await rename(tempFile, queueFile);
@@ -47,6 +47,23 @@ let stopped = false;
 let retryTimer = null;
 let retryDelayMs = 5000;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function schedulePersistenceRetry() {
+  if (stopped || retryTimer || queue.length === 0) return;
+  retryTimer = setTimeout(async () => {
+    retryTimer = null;
+    try {
+      await persistQueue();
+      retryDelayMs = 5000;
+      await sendNext();
+    } catch (error) {
+      process.stderr.write('Nuovo tentativo di salvataggio coda fallito: ' + error.message + '\\n');
+      retryDelayMs = Math.min(300000, retryDelayMs * 2);
+      schedulePersistenceRetry();
+    }
+  }, retryDelayMs);
+  retryDelayMs = Math.min(300000, retryDelayMs * 2);
+}
 
 function scheduleRetry() {
   if (stopped || retryTimer || queue.length === 0) return;
