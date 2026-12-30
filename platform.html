@@ -50,8 +50,9 @@ h1{font-size:clamp(28px,6vw,42px);line-height:1.08;letter-spacing:-1.5px;margin:
 <p class="muted small" id="device-provider-help">Il dispositivo verrà registrato. Il collegamento e la verifica dei dati si completano nel passaggio successivo.</p>
 <div class="actions"><button type="submit">Registra dispositivo</button><button type="button" class="secondary" id="cancel-device">Annulla</button></div>
 </form><div class="message" id="device-message"></div></section>
-<section class="panel" style="margin-top:14px"><h2>Collega Victron VRM</h2>
-<p class="muted small">Collega il tuo account Victron per leggere gli impianti associati. Il Personal Access Token viene inviato direttamente al server protetto, verificato e conservato solo in forma cifrata: non viene salvato nel browser.</p>
+<section class="panel" style="margin-top:14px"><details>
+<summary style="cursor:pointer;font-weight:750;font-size:19px">Collega il tuo account Victron VRM <span class="muted small">(facoltativo)</span></summary>
+<p class="muted small">Questa connessione è facoltativa: serve solo se TU utilizzi Victron VRM. Ogni camperista collega il proprio account e sceglie il proprio impianto. Plancia Camper non usa i dati o il token del fondatore e non richiede credenziali Victron per creare un account o usare le altre integrazioni.</p>
 <form id="vrm-form" style="margin-top:12px">
 <div class="field"><label for="vrm-token">Personal Access Token Victron</label><input id="vrm-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="512" placeholder="Incolla il token personale Victron" required></div>
 <div class="actions"><button id="vrm-connect" type="submit">Verifica e collega Victron</button><a class="muted small" href="https://vrm.victronenergy.com/access-tokens" target="_blank" rel="noopener noreferrer" style="align-self:center">Crea token su VRM</a></div>
@@ -62,7 +63,7 @@ h1{font-size:clamp(28px,6vw,42px);line-height:1.08;letter-spacing:-1.5px;margin:
 <div class="actions"><button id="vrm-select-installation" type="button">Conferma impianto</button></div>
 </div>
 <p class="muted small">La connessione è in sola lettura. Non vengono inviati comandi ai dispositivi Victron.</p>
-</section>
+</details></section>
 <section class="panel" style="margin-top:14px"><h2>Le tue plance</h2><p class="muted small">Scegli l’interfaccia da usare sul camper. La plancia Adria 1989 è disponibile con FREE; gli altri layout fanno parte di PRO.</p><div id="layout-list" class="grid"><div class="device"><strong>Adria 1989</strong><div class="muted small">Plancia classica · inclusa in FREE</div><div class="actions"><button id="activate-adria" type="button">Attiva questa plancia</button></div></div><div class="device"><strong>Moderna · PRO</strong><div class="muted small">Vista compatta e moderna</div><span class="pill pro">PRO</span></div><div class="device"><strong>Tecnica · PRO</strong><div class="muted small">Dati estesi e diagnostica</div><span class="pill pro">PRO</span></div><div class="device"><strong>Minimal · PRO</strong><div class="muted small">Solo informazioni essenziali</div><span class="pill pro">PRO</span></div></div><div class="message" id="layout-message"></div></section><div class="footer">Plancia Camper · Area personale in sviluppo · Nessun dato dimostrativo viene mostrato come dato reale.</div>
 </main>
 </div>
