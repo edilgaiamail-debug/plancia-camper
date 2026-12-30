@@ -36,7 +36,7 @@ try {
     throw new Error('Formato o dimensione della coda persistente non valido; file conservato per ispezione.');
   }
   queue.push(...saved.messages);
-  process.stdout.write('Ripristinati ' + queue.length + ' messaggi dalla coda persistente.\\n');
+  process.stdout.write('Ripristinati ' + queue.length + ' messaggi dalla coda persistente.\n');
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;
   await persistQueue();
@@ -86,7 +86,7 @@ async function sendNext() {
         }
       }
       if (!delivered) {
-        process.stderr.write('Invio temporaneamente sospeso: il primo messaggio resta in coda; nuovo tentativo automatico tra ' + Math.round(retryDelayMs / 1000) + ' s.\\n');
+        process.stderr.write('Invio temporaneamente sospeso: il primo messaggio resta in coda; nuovo tentativo automatico tra ' + Math.round(retryDelayMs / 1000) + ' s.\n');
         retryTimer = setTimeout(() => {
           retryTimer = null;
           void sendNext();
@@ -117,7 +117,7 @@ client.on('message', (_receivedTopic, raw) => {
     if (!Array.isArray(message.metrics) || message.metrics.length < 1 || message.metrics.length > 20) throw new Error('Il messaggio deve contenere da 1 a 20 elementi in metrics.');
     if (queue.length >= maxQueue) throw new Error('Coda piena: messaggio scartato per proteggere la memoria.');
     queue.push({ metrics: message.metrics });
-    void persistQueue().then(() => sendNext()).catch(error => process.stderr.write('Salvataggio coda fallito: ' + error.message + '\\n'));
+    void persistQueue().then(() => sendNext()).catch(error => process.stderr.write('Salvataggio coda fallito: ' + error.message + '\n'));
     if (retryTimer) {
       clearTimeout(retryTimer);
       retryTimer = null;
@@ -127,9 +127,12 @@ client.on('message', (_receivedTopic, raw) => {
   }
 });
 
-function shutdown() {
+async function shutdown() {
   stopped = true;
   if (retryTimer) clearTimeout(retryTimer);
+  try { await queueWrite; } catch (error) {
+    process.stderr.write('Coda non salvata correttamente: ' + error.message + '\\n');
+  }
   client.end(true);
   process.exit(0);
 }
