@@ -162,17 +162,18 @@ async function showApp(user){
   startTelemetryRealtime();
 }
 async function loadVrmConnection(){
-  const {data,error}=await supabase.from('vrm_connections').select('selected_installation_id,selected_installation_name,status').maybeSingle();
-  if(error){say('vrmMessage','Impossibile leggere lo stato del collegamento Victron.',true);return;}
-  if(data?.status==='connected'){
+  const {data,error}=await supabase.functions.invoke('get-vrm-connection',{body:{}});
+  if(error||!data?.ok){say('vrmMessage',data?.error||'Impossibile leggere lo stato del collegamento Victron.',true);return;}
+  const connection=data.connection;
+  if(connection?.status==='connected'){
     el('vrmStatus').textContent='ACCOUNT COLLEGATO';
     el('vrmInstallations').replaceChildren();
-    const option=document.createElement('option');option.value=String(data.selected_installation_id||'');option.textContent=data.selected_installation_name||'Seleziona installazione';el('vrmInstallations').append(option);
+    const option=document.createElement('option');option.value=String(connection.selected_installation_id||'');option.textContent=connection.selected_installation_name||'Seleziona installazione';el('vrmInstallations').append(option);
     el('vrmInstallations').disabled=false;
-    el('saveVrmInstallation').disabled=!data.selected_installation_id;
-    say('vrmMessage',data.selected_installation_id?'Installazione attiva: '+(data.selected_installation_name||data.selected_installation_id):'Account collegato. Seleziona un’installazione.');
+    el('saveVrmInstallation').disabled=!connection.selected_installation_id;
+    say('vrmMessage',connection.selected_installation_id?'Installazione attiva: '+(connection.selected_installation_name||connection.selected_installation_id):'Account collegato. Seleziona un’installazione.');
   }else{
-    el('vrmStatus').textContent=data?.status==='reauth_required'?'RICONNESSIONE NECESSARIA':'NON COLLEGATO';
+    el('vrmStatus').textContent=connection?.status==='reauth_required'?'RICONNESSIONE NECESSARIA':'NON COLLEGATO';
     el('vrmInstallations').replaceChildren(new Option('Collega il tuo account Victron',''));
     el('vrmInstallations').disabled=true;el('saveVrmInstallation').disabled=true;
   }
