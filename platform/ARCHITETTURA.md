@@ -23,7 +23,7 @@ Progetto Supabase esistente: `plancia-camper`, regione `eu-central-1`. Le tabell
 - `device_ingest_tokens`: hash dei token di ingest per dispositivo.
 - `private.device_credentials`: credenziali cifrate dei dispositivi, non esposte al client.
 
-RLS risulta attivo sulle tabelle controllate. Le policy attuali applicano l'isolamento per proprietario su camper, dispositivi, telemetria, layout e preferenze; gli entitlement sono leggibili dal rispettivo utente. Questo isolamento non equivale ancora a un controllo FREE/PRO.
+RLS risulta attivo sulle tabelle controllate. Le policy `devices_plan_insert` / `devices_plan_update` e `layouts_plan_insert` / `layouts_plan_update` applicano sia la proprietà sia i limiti FREE/PRO: FREE può creare/aggiornare solo dispositivi `battery` con provider Victron/SmartShunt ammesso e il layout `adria-1989`; PRO può usare tutte le categorie e i layout. Le policy SELECT mantengono l'isolamento per proprietario. Gli entitlement sono leggibili dal rispettivo utente e non aggiornabili dal client.
 
 ### Ingestion
 È documentato e implementato un endpoint HTTP di ingest con token casuale per dispositivo, memorizzato come hash e mostrato una sola volta. Il bridge MQTT è un esempio che inoltra messaggi già normalizzati all'endpoint HTTPS: non decodifica da solo i protocolli proprietari dei produttori.
@@ -45,17 +45,28 @@ RLS risulta attivo sulle tabelle controllate. Le policy attuali applicano l'isol
 - Tutti i layout e personalizzazione.
 - Prezzo ipotizzato: 2,99 €/mese; da confermare prima di configurare pagamenti reali. Prezzo annuale da definire.
 
-## Punto di sicurezza da risolvere prima del rilascio
-Le policy RLS attualmente verificate garantiscono la proprietà delle risorse, ma non applicano ancora il piano dell'utente. Il frontend può mostrare o nascondere funzioni, ma questo non impedisce a un utente FREE di tentare richieste dirette al database o alle Edge Functions.
-Prima di rendere disponibile la piattaforma occorre:
-1. applicare un controllo server-side del piano per creazione/modifica dei dispositivi e per ogni endpoint di integrazione;
-2. consentire al piano FREE solo dispositivi batteria compatibili con SmartShunt/Victron;
-3. negare sul server le categorie, i provider, i token e gli endpoint PRO agli utenti FREE;
-4. impedire che l'utente modifichi direttamente il proprio entitlement;
-5. verificare ownership e piano in ogni Edge Function, senza fidarsi di `user_id`, categoria o provider inviati dal browser;
-6. aggiungere test automatici per tentativi di bypass, accesso incrociato tra utenti e token revocati.
+## Gating FREE/PRO — implementazione presente, test da completare
 
-Audit Edge Functions completato: `create-device-ingest-token` verifica sessione e proprietà del dispositivo ma non controlla il piano; `generate-demo-telemetry` verifica sessione, proprietà e flag demo ma non controlla il piano; `ingest-device-telemetry` autentica il token del dispositivo e valida il payload ma non verifica il piano o la categoria del dispositivo. La policy RLS `devices_owner_all` applica la proprietà del camper ma non limita l'inserimento/modifica in base all'entitlement. Quindi il gate FREE/PRO è attualmente incompleto sia per il database sia per gli endpoint.\n\nNon considerare il gating FREE/PRO completo finché i controlli server-side e i test non sono superati.
+La migration `enforce_free_pro_device_and_layout_policies` è stata applicata al progetto esistente e le policy sono state verificate nel database:
+- `devices_owner_select`: lettura dei dispositivi del proprio camper.
+- `devices_plan_insert` e `devices_plan_update`: FREE limitato a categoria `battery` e provider Victron/SmartShunt ammessi; PRO può usare le altre categorie.
+- `layouts_owner_select`: lettura dei propri layout.
+- `layouts_plan_insert` e `layouts_plan_update`: FREE limitato a `adria-1989`; PRO può usare tutti i layout.
+
+Le Edge Functions attive applicano il controllo del piano:
+- `create-device-ingest-token` — versione 3, `verify_jwt=true`: autentica l'utente, verifica ownership e entitlement, poi applica le regole del piano.
+- `generate-demo-telemetry` — versione 4, `verify_jwt=true`: autentica l'utente, verifica ownership, piano e modalità demo.
+- `ingest-device-telemetry` — versione 3, `verify_jwt=false`: autentica internamente il token dispositivo, verifica il piano del proprietario e rifiuta l'ingest se il piano non consente quel dispositivo.
+
+Il frontend mostra ora le limitazioni FREE/PRO e disabilita le categorie, i provider e i layout non disponibili nel piano FREE. Il controllo frontend è solo informativo: la protezione effettiva resta su RLS e Edge Functions.
+
+### Verifiche e limiti ancora aperti
+- Deploy delle tre Edge Functions confermato; non è stato eseguito un test end-to-end con account reale.
+- Nessun account di prova è stato creato.
+- Il trigger di creazione profilo/entitlement è presente ma va collaudato con registrazione reale.
+- Il flusso email e recupero password richiede configurazione/verifica URL redirect e SMTP.
+- Il gating non va considerato collaudato finché non vengono eseguiti test con account FREE e PRO e tentativi di bypass.
+- Gli advisor Supabase hanno segnalato tabelle RLS senza policy per `public.device_ingest_tokens` e `private.device_credentials`. La verifica dei privilegi ha confermato che `anon` e `authenticated` non hanno SELECT/INSERT/UPDATE/DELETE; `service_role` ha i privilegi completi su `device_ingest_tokens`. Su `private.device_credentials` i tre ruoli verificati non hanno privilegi diretti. Le tabelle restano quindi non accessibili direttamente ai client; verificare l'eventuale uso futuro di `device_credentials` tramite backend prima di abilitarlo.
 
 ## Integrazione SmartShunt — progettazione necessaria
 La prima integrazione FREE sarà SmartShunt/Victron. Prima di scrivere il connettore bisogna definire il percorso reale dei dati:
