@@ -39,7 +39,7 @@
     <span class="badge">INTEGRAZIONE IN SVILUPPO</span>
   </section>
   <div class="eyebrow">Configurazione plancia</div><h2>Dispositivi del camper</h2>
-  <p class="muted">Registra qui le apparecchiature. I valori compariranno quando sarà attiva la relativa integrazione dati.</p>
+  <p class="muted">Registra le apparecchiature e controlla le ultime letture ricevute. Le letture sintetiche sono sempre contrassegnate come DEMO e non rappresentano misurazioni del camper.</p>
   <label for="selectedCamper">Camper selezionato</label><select id="selectedCamper"></select>
   <div class="grid" id="deviceList" style="margin-top:14px"></div>
   <div class="rule"></div><h3>Aggiungi dispositivo</h3>
@@ -141,7 +141,7 @@ async function loadDevices(){
   const list=el('deviceList');list.replaceChildren();
   if(!data.length){const empty=document.createElement('div');empty.className='camper muted';empty.textContent='Nessun dispositivo registrato per questo camper.';list.append(empty);return;}
   const ids=data.map(device=>device.id);
-  const {data:readings,error:telemetryError}=await supabase.from('telemetry').select('device_id,metric,value_numeric,value_text,unit,recorded_at').in('device_id',ids).order('recorded_at',{ascending:false}).limit(150);
+  const {data:readings,error:telemetryError}=await supabase.from('telemetry').select('device_id,metric,value_numeric,value_text,unit,recorded_at,metadata').in('device_id',ids).order('recorded_at',{ascending:false}).limit(150);
   if(telemetryError)throw telemetryError;
   const latest=new Map();
   for(const reading of readings||[]){
@@ -165,13 +165,13 @@ async function loadDevices(){
       for(const item of metrics){
         const line=document.createElement('p');line.style.margin='5px 0';line.style.fontSize='13px';
         const value=item.value_numeric!==null&&item.value_numeric!==undefined?String(item.value_numeric):item.value_text??'—';
-        line.textContent=item.metric+': '+value+(item.unit?' '+item.unit:'');
+        const metricNames={state_of_charge:'Carica batteria',voltage:'Tensione',current:'Corrente',power:'Potenza',solar_power:'Potenza solare',output_power:'Potenza in uscita',temperature:'Temperatura',humidity:'Umidità'};\n        line.textContent=(metricNames[item.metric]||item.metric)+': '+value+(item.unit?' '+item.unit:'')+(item.metadata?.is_demo?' · DEMO':'');
         readingsBox.append(line);
       }
       card.append(readingsBox);
       const updated=document.createElement('p');updated.className='muted';updated.style.fontSize='11px';updated.textContent='Ultimo dato: '+new Date(metrics[0].recorded_at).toLocaleString('it-IT');card.append(updated);
     }else{
-      const waiting=document.createElement('p');waiting.className='muted';waiting.style.fontSize='13px';waiting.style.marginTop='12px';waiting.textContent='In attesa dei primi dati reali.';card.append(waiting);
+      const waiting=document.createElement('p');waiting.className='muted';waiting.style.fontSize='13px';waiting.style.marginTop='12px';waiting.textContent=device.demo_mode?'Nessuna lettura demo ancora generata.':'In attesa dei primi dati reali.';card.append(waiting);
     }
     list.append(card);
   }
