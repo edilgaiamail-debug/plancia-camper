@@ -35,7 +35,7 @@
 <section class="panel hidden" id="appPanel">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">Area personale</div><h2 id="welcome">Benvenuto</h2><p class="muted" id="accountEmail"></p></div><button class="secondary" id="signOut" type="button">Esci</button></div>
 <div class="rule"></div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>I miei camper</h2><p class="muted">I camper sono visibili soltanto al rispettivo proprietario.</p></div><span class="badge" id="planBadge">PIANO FREE</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>I miei camper</h2><p class="muted">I camper sono visibili soltanto al rispettivo proprietario.</p></div><span class="badge" id="planBadge">PIANO FREE</span></div><p class="muted" id="planDescription" role="status">FREE: monitoraggio batterie Victron / SmartShunt e layout Adria 1989. PRO: tutti i dispositivi e layout.</p>
 <div class="grid" id="camperList" style="margin-top:15px"></div>
 <div class="rule"></div>
 <section id="dashboardPanel" class="hidden">
@@ -81,6 +81,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_CJJcES7JpozuQz7buwEJ9w_M6FZi4AS
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let mode = 'login';
 let currentUser = null;
+let currentIsPro = false;
 const el = id => document.getElementById(id);
 const say = (id, message, error=false) => { el(id).textContent=message; el(id).classList.toggle('error',error); };
 el('connectionStatus').textContent = 'Backend Supabase configurato';
@@ -155,9 +156,23 @@ async function showApp(user){
 async function loadPlan(){
   const {data,error}=await supabase.from('entitlements').select('plan,status,current_period_end').eq('user_id',currentUser.id).maybeSingle();
   if(error) throw error;
-  const isPro=data?.plan==='pro'&&(data.status==='active'||data.status==='trialing')&&(!data.current_period_end||new Date(data.current_period_end).getTime()>Date.now());
-  el('planBadge').textContent=isPro?'PIANO PRO':'PIANO FREE';
-  el('planBadge').title=isPro?'Abbonamento PRO attivo':'Piano gratuito';
+  currentIsPro=data?.plan==='pro'&&(data.status==='active'||data.status==='trialing')&&(!data.current_period_end||new Date(data.current_period_end).getTime()>Date.now());
+  el('planBadge').textContent=currentIsPro?'PIANO PRO':'PIANO FREE';
+  el('planBadge').title=currentIsPro?'Abbonamento PRO attivo':'Piano gratuito';
+  el('planDescription').textContent=currentIsPro?'PRO attivo: puoi registrare tutte le categorie di dispositivi e scegliere ogni layout.':'FREE: puoi registrare batterie Victron / SmartShunt e usare il layout Adria 1989. Le altre categorie, i provider e i layout sono riservati a PRO.';
+  applyPlanRestrictions();
+}
+function applyPlanRestrictions(){
+  const category=el('deviceCategory');
+  for(const option of category.options) option.disabled=!currentIsPro&&option.value!=='battery';
+  if(!currentIsPro) category.value='battery';
+  const provider=el('deviceProvider');
+  for(const option of provider.options) option.disabled=!currentIsPro&&option.value!=='victron';
+  if(!currentIsPro) provider.value='victron';
+  const layout=el('layoutChoice');
+  for(const option of layout.options) option.disabled=!currentIsPro&&option.value!=='adria-1989';
+  if(!currentIsPro) layout.value='adria-1989';
+  el('deviceForm').querySelector('button[type=submit]').textContent=currentIsPro?'Registra dispositivo':'Registra batteria Victron';
 }
 let campersCache=[];
 let visibleDeviceIds=new Set();
@@ -256,6 +271,7 @@ el('deviceForm').addEventListener('submit',async event=>{
   event.preventDefault();const camperId=el('selectedCamper').value;if(!camperId)return;
   const button=el('deviceForm').querySelector('button');button.disabled=true;
   try{
+    if(!currentIsPro&&(el('deviceCategory').value!=='battery'||el('deviceProvider').value!=='victron'))throw new Error('Il piano FREE consente soltanto batterie Victron / SmartShunt.');
     const payload={camper_id:camperId,name:el('deviceName').value.trim(),category:el('deviceCategory').value,provider:el('deviceProvider').value,external_device_id:el('externalDeviceId').value.trim()||null,demo_mode:el('deviceDemoMode').checked};
     const {error}=await supabase.from('devices').insert(payload);if(error)throw error;
     el('deviceForm').reset();say('deviceMessage','Dispositivo registrato. Se hai attivato la modalità demo puoi generare letture sintetiche; altrimenti resta in attesa del collegamento reale.');
@@ -274,6 +290,7 @@ async function loadLayout(){
 el('layoutChoice').addEventListener('change',async()=>{
   try{
     const layoutKey=el('layoutChoice').value;
+    if(!currentIsPro&&layoutKey!=='adria-1989')throw new Error('Gli altri layout sono disponibili con il piano PRO.');
     const {data:existing,error:readError}=await supabase.from('layouts').select('id').eq('owner_id',currentUser.id).eq('layout_key',layoutKey).maybeSingle();
     if(readError)throw readError;
     let layoutId=existing?.id;
