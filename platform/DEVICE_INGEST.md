@@ -43,7 +43,7 @@ Risposta accettata: HTTP 202 con `ok: true` e numero di letture accettate.
 
 `state_of_charge`, `voltage`, `current`, `power`, `solar_power`, `temperature`, `humidity`, `output_power`, `input_power`, `frequency`, `energy`, `status`, `runtime`, `water_level`.
 
-Sono accettate da 1 a 20 letture per richiesta. I valori numerici devono essere finiti e compresi nell'intervallo ±1.000.000.000; i valori testuali hanno massimo 200 caratteri; le unità massimo 20 caratteri.
+Sono accettate da 1 a 20 letture per richiesta, con una sola occorrenza per metrica in ciascun invio. La richiesta non può superare 16 KB. Ogni lettura deve contenere esattamente un valore numerico oppure testuale. I valori numerici devono essere finiti e compresi nell'intervallo ±1.000.000.000; i valori testuali hanno massimo 200 caratteri; le unità massimo 20 caratteri.
 
 ## Sicurezza e limiti attuali
 
@@ -51,8 +51,9 @@ Sono accettate da 1 a 20 letture per richiesta. I valori numerici devono essere 
 - La creazione del token richiede una sessione valida e verifica la proprietà del dispositivo tramite RLS.
 - Le credenziali possono essere revocate rigenerando il token; il precedente smette di funzionare.
 - Il token va trattato come una password: non inserirlo in app pubbliche, repository, screenshot o log.
-- L'endpoint HTTP non implementa ancora un rate limit distribuito per dispositivo. Il limite di 20 letture per richiesta è una validazione del payload, non una protezione completa contro abusi.
+- L'endpoint HTTP non implementa ancora un rate limit distribuito per dispositivo. Il limite di 20 letture e 16 KB per richiesta è una validazione del payload, non una protezione completa contro abusi.
 - Per MQTT, Victron VRM, Tuya/Smart Life e FOSSiBOT occorrono adapter specifici e test con account/dispositivi reali. Nessuna di queste integrazioni è da considerare già operativa.
+- Le nuove letture vengono rese disponibili tramite Supabase Realtime; la dashboard si aggiorna automaticamente per i dispositivi del camper selezionato, nel rispetto delle policy RLS.
 - I comandi remoti verso prese, pompe, boiler o riscaldamento non sono esposti da questo endpoint.
 
 ## Bridge MQTT generico
