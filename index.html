@@ -160,6 +160,10 @@ body{background:#0c0c0e}
 .heater-keys{display:grid;grid-template-columns:1fr 1fr;grid-gap:6px;width:100%}
 .heater-keys button{min-height:40px;border-radius:10px;border:1px solid rgba(255,193,94,.5);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:700;font-family:inherit;touch-action:manipulation;cursor:pointer}
 .heater-keys button:active{background:rgba(255,193,94,.35)}
+.heater-fuel{display:flex;align-items:center;justify-content:space-between;width:100%;grid-column:1/-1;margin-top:6px;font-size:12px;color:#bdb8ae}
+.heater-fuel b{margin-left:6px;font-size:16px;color:#fff}
+.heater-fuel span{margin-left:10px}
+.heater-fuel button{min-height:36px;padding:0 22px;border-radius:10px;border:1px solid rgba(255,193,94,.5);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:700;font-family:inherit;touch-action:manipulation;cursor:pointer}
 /* Safari vecchio (iPad): spazi con i margini */
 #card-heater .heater-temps,#card-heater .heater-keys{margin-top:6px}
 #card-heater .heater-state{margin-top:3px}
@@ -210,6 +214,10 @@ body{background:#0c0c0e}
   <button type="button" data-heater="tup" aria-label="Alza la temperatura">Temp. +</button>
   <button type="button" data-heater="vdown" aria-label="Diminuisci la ventola">Ventola −</button>
   <button type="button" data-heater="vup" aria-label="Aumenta la ventola">Ventola +</button>
+</div>
+<div class="heater-fuel">
+  <div>Gasolio stimato <b id="heater-fuel">--</b><span id="heater-range"></span></div>
+  <button type="button" id="heater-refill">Pieno</button>
 </div>
 </div>
 <div id="temps">
@@ -652,6 +660,26 @@ new MutationObserver(heat).observe(b,{attributes:true});heat();
   var steps={0:'Spento',1:'Autotest',2:'Accensione in corso',3:'Acceso',4:'Raffreddamento',6:'Ventilazione'};
   var holdUntil=0, online=false;
   function note(text){el('heater-state').textContent=text;holdUntil=Date.now()+12000}
+  function showFuel(l,level){
+    if(typeof l!=='number'){el('heater-fuel').textContent='premi Pieno';el('heater-range').textContent='';return}
+    el('heater-fuel').textContent=l.toFixed(1).replace('.',',')+' L';
+    var rate=level===null?null:0.16+(level-1)*(0.62-0.16)/9;
+    el('heater-range').textContent='Autonomia '+(rate?'circa '+Math.floor(l/rate)+' h':Math.floor(l/0.62)+'–'+Math.floor(l/0.16)+' h');
+  }
+  el('heater-refill').addEventListener('click',function(){
+    if(!window.confirm('Hai riempito il serbatoio (5 litri)?'))return;
+    var key=getPlanciaKey();if(!key)return;
+    var x=new XMLHttpRequest();
+    x.open('POST','/api/heater',true);
+    x.setRequestHeader('Content-Type','application/json');
+    x.setRequestHeader('x-plancia-key',key);
+    x.onload=function(){
+      if(x.status===401)sessionStorage.removeItem('planciaApiKey');
+      if(x.status===200){showFuel(5,null);note('Pieno registrato')}else note(x.status===401?'Codice errato':'Pieno non registrato');
+    };
+    x.onerror=function(){note('Pieno non registrato')};
+    x.send(JSON.stringify({action:'refill'}));
+  });
   function load(){
     if(document.hidden)return;
     var x=new XMLHttpRequest();
@@ -666,6 +694,7 @@ new MutationObserver(heat).observe(b,{attributes:true});heat();
       el('heater-body').textContent=has?d.body+' °C':'-- °C';
       el('heater-set').textContent=has&&d.mode===2&&d.set!==undefined?d.set+' °C':'-- °C';
       el('heater-level').textContent=has&&d.level!==undefined?d.level+'/10':'--';
+      if(x.status===200)showFuel(d.fuel,has&&d.on&&d.level!==undefined?d.level:null);
       if(Date.now()<holdUntil)return;
       el('heater-state').textContent=x.status!==200?'Non ancora collegato':!fresh?'Scheda non in linea':!has?'Riscaldatore non raggiunto':
         d.error?'Errore riscaldatore E'+d.error:(steps[d.step]||(d.on?'Acceso':'Spento'));
