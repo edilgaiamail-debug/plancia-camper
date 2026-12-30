@@ -1,0 +1,23 @@
+services:
+  mqtt-bridge:
+    build: .
+    container_name: plancia-camper-mqtt-bridge
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MQTT_QUEUE_FILE: /data/mqtt-queue.json
+      MQTT_MAX_QUEUE: ${MQTT_MAX_QUEUE:-1000}
+    volumes:
+      - mqtt_bridge_data:/data
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+
+volumes:
+  mqtt_bridge_data:
