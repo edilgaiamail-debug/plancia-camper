@@ -42,8 +42,15 @@
   <section class="camper" style="margin-bottom:18px">
     <div class="eyebrow">Integrazione multiutente · Victron</div>
     <h3>Victron VRM</h3>
-    <p class="muted">Il collegamento sarà configurato quando l’integrazione sarà pronta. Ogni camperista potrà autorizzare il proprio account Victron dalla sua area personale: non servono token o dati personali per questa fase di sviluppo.</p>
-    <span class="badge">INTEGRAZIONE IN SVILUPPO</span>
+    <p class="muted">Collega il tuo account Victron con un Personal Access Token. Il token viene inviato direttamente al server, cifrato e mai salvato nel browser.</p>
+    <label for="vrmToken">Personal Access Token Victron</label>
+    <input id="vrmToken" type="password" autocomplete="off" spellcheck="false" placeholder="Incolla qui il token Victron">
+    <div class="actions"><button class="primary" id="connectVrm" type="button">Collega account Victron</button><button class="secondary" id="disconnectVrm" type="button">Rimuovi collegamento</button></div>
+    <label for="vrmInstallations">Installazione Victron</label>
+    <select id="vrmInstallations" disabled><option value="">Collega prima il tuo account</option></select>
+    <div class="actions"><button class="secondary" id="saveVrmInstallation" type="button" disabled>Usa questa installazione</button></div>
+    <div class="message" id="vrmMessage" role="status" aria-live="polite"></div>
+    <span class="badge" id="vrmStatus">NON COLLEGATO</span>
   </section>
   <div class="eyebrow">Configurazione plancia</div><h2>Dispositivi del camper</h2>
   <p class="muted">Registra le apparecchiature e controlla le ultime letture ricevute. Per i dispositivi compatibili puoi generare una credenziale dedicata: il token viene mostrato una sola volta. Le letture sintetiche sono sempre contrassegnate come DEMO.</p>
@@ -150,9 +157,54 @@ async function showApp(user){
   const {error:profileError}=await supabase.from('profiles').upsert({id:user.id,display_name:displayName||null},{onConflict:'id'});
   if(profileError) throw profileError;
   await loadPlan();
+  await loadVrmConnection();
   await loadCampers();
   startTelemetryRealtime();
 }
+async function loadVrmConnection(){
+  const {data,error}=await supabase.from('vrm_connections').select('selected_installation_id,selected_installation_name,status').maybeSingle();
+  if(error){say('vrmMessage','Impossibile leggere lo stato del collegamento Victron.',true);return;}
+  if(data?.status==='connected'){
+    el('vrmStatus').textContent='ACCOUNT COLLEGATO';
+    el('vrmInstallations').replaceChildren();
+    const option=document.createElement('option');option.value=String(data.selected_installation_id||'');option.textContent=data.selected_installation_name||'Seleziona installazione';el('vrmInstallations').append(option);
+    el('vrmInstallations').disabled=false;
+    el('saveVrmInstallation').disabled=!data.selected_installation_id;
+    say('vrmMessage',data.selected_installation_id?'Installazione attiva: '+(data.selected_installation_name||data.selected_installation_id):'Account collegato. Seleziona un’installazione.');
+  }else{
+    el('vrmStatus').textContent=data?.status==='reauth_required'?'RICONNESSIONE NECESSARIA':'NON COLLEGATO';
+    el('vrmInstallations').replaceChildren(new Option('Collega il tuo account Victron',''));
+    el('vrmInstallations').disabled=true;el('saveVrmInstallation').disabled=true;
+  }
+}
+el('connectVrm').addEventListener('click',async()=>{
+  const token=el('vrmToken').value.trim();
+  if(!token){say('vrmMessage','Inserisci il Personal Access Token Victron.',true);return;}
+  const button=el('connectVrm');button.disabled=true;button.textContent='Verifica account…';say('vrmMessage','Verifica del token con Victron in corso…');
+  try{
+    const {data,error}=await supabase.functions.invoke('connect-vrm',{body:{access_token:token}});
+    if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Collegamento Victron non riuscito.');
+    const select=el('vrmInstallations');select.replaceChildren();
+    for(const site of data.installations||[]){const option=document.createElement('option');option.value=site.id;option.textContent=site.name;select.append(option);}
+    select.disabled=!(data.installations||[]).length;
+    el('saveVrmInstallation').disabled=!(data.installations||[]).length;
+    el('vrmStatus').textContent='ACCOUNT COLLEGATO';
+    say('vrmMessage','Account verificato. Seleziona l’installazione da associare a questo camper.');
+  }catch(error){say('vrmMessage',error.message||'Errore nel collegamento Victron.',true);}
+  finally{el('vrmToken').value='';button.disabled=false;button.textContent='Collega account Victron';}
+});
+el('saveVrmInstallation').addEventListener('click',async()=>{
+  const installationId=el('vrmInstallations').value;if(!installationId){say('vrmMessage','Seleziona un’installazione.',true);return;}
+  const button=el('saveVrmInstallation');button.disabled=true;say('vrmMessage','Salvataggio installazione…');
+  try{
+    const {data,error}=await supabase.functions.invoke('select-vrm-installation',{body:{installation_id:installationId}});
+    if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Salvataggio non riuscito.');
+    say('vrmMessage','Installazione collegata: '+data.selected.name);
+    await loadVrmConnection();
+  }catch(error){say('vrmMessage',error.message||'Errore nel salvataggio.',true);}
+  finally{button.disabled=false;}
+});
+el('disconnectVrm').addEventListener('click',()=>say('vrmMessage','Per rimuovere un collegamento già salvato sarà aggiunta la funzione di disconnessione. Nessuna credenziale è stata modificata.',true));
 async function loadPlan(){
   const {data,error}=await supabase.from('entitlements').select('plan,status,current_period_end').eq('user_id',currentUser.id).maybeSingle();
   if(error) throw error;
