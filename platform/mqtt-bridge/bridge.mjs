@@ -15,6 +15,8 @@ if (!Number.isInteger(maxQueue) || maxQueue < 1 || maxQueue > 10000) throw new E
 const queue = [];
 let sending = false;
 let stopped = false;
+let retryTimer = null;
+let retryDelayMs = 5000;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const client = mqtt.connect(brokerUrl, {
@@ -79,6 +81,10 @@ client.on('message', (_receivedTopic, raw) => {
     if (!Array.isArray(message.metrics) || message.metrics.length < 1 || message.metrics.length > 20) throw new Error('Il messaggio deve contenere da 1 a 20 elementi in metrics.');
     if (queue.length >= maxQueue) throw new Error('Coda piena: messaggio scartato per proteggere la memoria.');
     queue.push({ metrics: message.metrics });
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
     void sendNext();
   } catch (error) {
     process.stderr.write('Messaggio MQTT ignorato: ' + error.message + '\n');
@@ -87,6 +93,7 @@ client.on('message', (_receivedTopic, raw) => {
 
 function shutdown() {
   stopped = true;
+  if (retryTimer) clearTimeout(retryTimer);
   client.end(true);
   process.exit(0);
 }
