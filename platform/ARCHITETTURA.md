@@ -110,6 +110,28 @@ Conseguenze per l'implementazione:
 
 Fonte primaria: documentazione ufficiale [Victron VRM API](https://vrm-api-docs.victronenergy.com/). La documentazione riporta anche il limite richieste e il formato del token.
 
+## Modello dati proposto per collegamenti VRM multiutente
+
+Il database corrente non contiene ancora una relazione account VRM→utente. `private.device_credentials` è legata a `device_id` e non va riutilizzata per conservare un token che appartiene all'account VRM e può autorizzare più installazioni.
+
+Modello da introdurre prima del connettore:
+- `private.vrm_connections`: una riga per utente, con `user_id` univoco, `vrm_user_id`, stato connessione, installazione selezionata, timestamp ultimo sync ed eventuale codice errore non sensibile.
+- Token VRM cifrato in una colonna dedicata `token_ciphertext`, con versione chiave; mai token in chiaro in tabelle pubbliche, log, telemetria o browser.
+- Nessun grant diretto a `anon` o `authenticated`; accesso soltanto da Edge Functions con secret/service key.
+- Cifratura applicativa AES-GCM in Edge Function con chiave indipendente conservata nei Supabase Function Secrets (es. `VRM_TOKEN_ENCRYPTION_KEY`), generata casualmente e codificata base64. La chiave non va committata né mostrata al client.
+- La funzione di collegamento verifica il Personal Access Token con una chiamata di sola lettura a VRM prima di salvarlo. Una funzione separata restituisce all'utente soltanto l'elenco delle installazioni accessibili e gli consente di scegliere quella corretta.
+- L'associazione tra installazione e device batteria va registrata con identificatore VRM e camper proprietario; la selezione non deve accettare ID installazione non appartenenti all'account collegato.
+
+Non è stata ancora creata la tabella né configurata la chiave di cifratura: questa sezione è una specifica di implementazione, non una funzionalità già attiva. Il progetto Supabase ha inoltre una modifica di ottobre 2026: nuove tabelle in `public` possono non essere esposte automaticamente al Data API; i segreti resteranno nello schema `private` e non verranno esposti al browser.
+
+### Flusso di collegamento previsto
+1. L'utente apre "Collega Victron VRM" e incolla il proprio Personal Access Token creato nel portale VRM.
+2. Il browser invia il token direttamente a una Edge Function autenticata; la funzione verifica JWT Supabase e piano FREE attivo.
+3. Il backend valida il token presso Victron usando `x-authorization: Token <token>`, ricava l'identità e le installazioni consentite.
+4. Il token viene cifrato AES-GCM e memorizzato soltanto lato server. La risposta al browser non contiene mai il token.
+5. L'utente sceglie l'installazione e il dispositivo SmartShunt/batteria; il backend verifica che l'installazione appartenga alla connessione.
+6. Il worker/polling server-side legge i diagnostici, normalizza i dati e scrive in `telemetry`; errori 401/403 marcano la connessione da riconnettere, 429 rispetta `Retry-After`.
+
 ## Integrazione SmartShunt — progettazione necessaria
 La prima integrazione FREE sarà SmartShunt/Victron. Prima di scrivere il connettore bisogna definire il percorso reale dei dati:
 - verificare quali apparati Victron dell'utente finale rendono il dato SmartShunt disponibile su VRM (ad esempio tramite GX/GlobalLink, se compatibile);
