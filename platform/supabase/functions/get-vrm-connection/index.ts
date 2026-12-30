@@ -39,7 +39,7 @@ Deno.serve(async(req:Request)=>{
  let payload:any;try{payload=await response.json();}catch{return json(502,{error:"Risposta installazioni Victron non valida."});}
  const records=Array.isArray(payload?.records)?payload.records:Array.isArray(payload?.data?.records)?payload.data.records:Array.isArray(payload?.data)?payload.data:Array.isArray(payload)?payload:null;
  if(!records)return json(502,{error:"Formato installazioni Victron non riconosciuto."});
- const installations=records.map((site:any)=>({id:String(site?.idSite??site?.id??""),name:String(site?.name??site?.title??"Installazione Victron")})).filter((site:{id:string})=>/^\\d+$/.test(site.id));
+ const installations=records.map((site:any)=>({id:String(site?.idSite??site?.id??""),name:String(site?.name??site?.title??"Installazione Victron")})).filter((site:{id:string})=>/^\d+$/.test(site.id));
  const safeConnection={status:connection.status,selected_installation_id:connection.selected_installation_id,selected_installation_name:connection.selected_installation_name,last_verified_at:connection.last_verified_at,last_sync_at:connection.last_sync_at};
  return json(200,{ok:true,connection:safeConnection,installations});
 });
