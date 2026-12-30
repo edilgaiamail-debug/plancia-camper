@@ -147,6 +147,7 @@ function startTelemetryRealtime(){
       },350);
     })
     .subscribe(status=>{
+      if(status==='SUBSCRIBED')say('deviceMessage','Aggiornamento automatico in tempo reale attivo.');
       if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')say('deviceMessage','Aggiornamento in tempo reale non disponibile: usa Aggiorna letture.',true);
     });
 }
