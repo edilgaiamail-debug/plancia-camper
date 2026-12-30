@@ -57,7 +57,7 @@ function schedulePersistenceRetry() {
       retryDelayMs = 5000;
       await sendNext();
     } catch (error) {
-      process.stderr.write('Nuovo tentativo di salvataggio coda fallito: ' + error.message + '\\n');
+      process.stderr.write('Nuovo tentativo di salvataggio coda fallito: ' + error.message + '\n');
       retryDelayMs = Math.min(300000, retryDelayMs * 2);
       schedulePersistenceRetry();
     }
@@ -142,7 +142,10 @@ client.on('message', (_receivedTopic, raw) => {
     if (!Array.isArray(message.metrics) || message.metrics.length < 1 || message.metrics.length > 20) throw new Error('Il messaggio deve contenere da 1 a 20 elementi in metrics.');
     if (queue.length >= maxQueue) throw new Error('Coda piena: messaggio scartato per proteggere la memoria.');
     queue.push({ metrics: message.metrics });
-    void persistQueue().then(() => sendNext()).catch(error => process.stderr.write('Salvataggio coda fallito: ' + error.message + '\n'));
+    void persistQueue().then(() => sendNext()).catch(error => {
+      process.stderr.write('Salvataggio coda fallito: ' + error.message + '\n');
+      schedulePersistenceRetry();
+    });
     if (retryTimer) {
       clearTimeout(retryTimer);
       retryTimer = null;
