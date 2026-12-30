@@ -569,7 +569,7 @@ function loadFossibot() {
           document.getElementById('fossibot-bar').style.width = Math.max(0, Math.min(100, soc)) + '%';
         }
         if (d.input_w !== undefined && d.input_w !== null && Number.isFinite(input))
-          document.getElementById('fossibot-in').textContent = Math.round(input) + ' W';
+          document.getElementById('fossibot-in').textContent = (input <= 3 ? 0 : Math.round(input)) + ' W';
         if (d.output_w !== undefined && d.output_w !== null && Number.isFinite(output))
           document.getElementById('fossibot-out').textContent = Math.round(output) + ' W';
         if (d.solar_w !== undefined && d.solar_w !== null && Number.isFinite(solar))
