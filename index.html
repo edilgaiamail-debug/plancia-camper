@@ -646,10 +646,48 @@ new MutationObserver(heat).observe(b,{attributes:true});heat();
 })();
 </script>
 <script>
-/* Finché il Bluetooth del riscaldatore non è collegato i tasti avvisano soltanto */
-document.querySelectorAll('[data-heater]').forEach(b=>b.addEventListener('click',()=>{
-  document.getElementById('heater-state').textContent='Comando non inviato: manca il collegamento';
-}));
+/* Riscaldatore: la scheda ESP32 scambia i dati tramite /api/heater */
+(function(){
+  function el(id){return document.getElementById(id)}
+  var steps={0:'Spento',1:'Autotest',2:'Accensione in corso',3:'Acceso',4:'Raffreddamento',6:'Ventilazione'};
+  var holdUntil=0, online=false;
+  function note(text){el('heater-state').textContent=text;holdUntil=Date.now()+12000}
+  function load(){
+    var x=new XMLHttpRequest();
+    x.open('GET','/api/heater',true);
+    x.onload=function(){
+      online=false;
+      var d={};try{d=JSON.parse(x.responseText)}catch(e){}
+      var fresh=x.status===200&&d.updated_at&&(Date.now()/1000-d.updated_at)<45;
+      var has=fresh&&d.on!==undefined;
+      online=!!has;
+      el('heater-room').textContent=has?Math.round(d.room)+' °C':'-- °C';
+      el('heater-body').textContent=has?d.body+' °C':'-- °C';
+      el('heater-set').textContent=!has?'-- °C':(d.mode===2&&d.set!==undefined?d.set+' °C':'Liv. '+d.level);
+      if(Date.now()<holdUntil)return;
+      el('heater-state').textContent=x.status!==200?'Non ancora collegato':!fresh?'Scheda non in linea':!has?'Riscaldatore non raggiunto':
+        d.error?'Errore riscaldatore E'+d.error:(steps[d.step]||(d.on?'Acceso':'Spento'));
+    };
+    x.send();
+  }
+  document.querySelectorAll('[data-heater]').forEach(function(b){b.addEventListener('click',function(){
+    var action=b.getAttribute('data-heater');
+    if(!online){note('Comando non inviato: manca il collegamento');return}
+    if(action==='on'&&!window.confirm('Accendere il riscaldatore?'))return;
+    var key=getPlanciaKey();if(!key)return;
+    var x=new XMLHttpRequest();
+    x.open('POST','/api/heater',true);
+    x.setRequestHeader('Content-Type','application/json');
+    x.setRequestHeader('x-plancia-key',key);
+    x.onload=function(){
+      if(x.status===401)sessionStorage.removeItem('planciaApiKey');
+      note(x.status===200?'Comando inviato, attendi...':x.status===401?'Codice errato':'Comando non inviato');
+    };
+    x.onerror=function(){note('Comando non inviato')};
+    x.send(JSON.stringify({action:action}));
+  })});
+  load();setInterval(load,10000);
+})();
 </script>
 </body>
 </html>
