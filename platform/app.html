@@ -280,6 +280,7 @@ el('deviceForm').addEventListener('submit',async event=>{
   finally{button.disabled=false;}
 });
 async function loadLayout(){
+  if(!currentIsPro){el('layoutChoice').value='adria-1989';return;}
   const {data,error}=await supabase.from('user_preferences').select('active_layout_id,preferences').eq('user_id',currentUser.id).maybeSingle();
   if(error)throw error;
   const {data:layouts, error:layoutError}=await supabase.from('layouts').select('id,layout_key,name,is_default').eq('owner_id',currentUser.id);
