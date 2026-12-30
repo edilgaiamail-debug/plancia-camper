@@ -205,7 +205,16 @@ el('saveVrmInstallation').addEventListener('click',async()=>{
   }catch(error){say('vrmMessage',error.message||'Errore nel salvataggio.',true);}
   finally{button.disabled=false;}
 });
-el('disconnectVrm').addEventListener('click',()=>say('vrmMessage','Per rimuovere un collegamento già salvato sarà aggiunta la funzione di disconnessione. Nessuna credenziale è stata modificata.',true));
+el('disconnectVrm').addEventListener('click',async()=>{
+  if(!confirm('Vuoi rimuovere il collegamento al tuo account Victron?'))return;
+  const button=el('disconnectVrm');button.disabled=true;say('vrmMessage','Rimozione collegamento…');
+  try{
+    const {data,error}=await supabase.functions.invoke('disconnect-vrm',{body:{}});
+    if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Rimozione non riuscita.');
+    el('vrmToken').value='';el('vrmInstallations').replaceChildren(new Option('Collega il tuo account Victron',''));el('vrmInstallations').disabled=true;el('saveVrmInstallation').disabled=true;el('vrmStatus').textContent='NON COLLEGATO';say('vrmMessage','Collegamento Victron rimosso.');
+  }catch(error){say('vrmMessage',error.message||'Errore nella rimozione.',true);}
+  finally{button.disabled=false;}
+});
 async function loadPlan(){
   const {data,error}=await supabase.from('entitlements').select('plan,status,current_period_end').eq('user_id',currentUser.id).maybeSingle();
   if(error) throw error;
