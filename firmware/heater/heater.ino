@@ -12,7 +12,8 @@ extern const uint8_t bundle_end[] asm("_binary_x509_crt_bundle_end");
 
 const int PASSKEY = 1234;            // codice di fabbrica del riscaldatore
 const uint32_t STATUS_MS = 4000;     // lettura Bluetooth
-const uint32_t SYNC_MS = 10000;      // scambio con la plancia
+const uint32_t SYNC_MS = 12000;      // scambio con la plancia
+const uint32_t SAVE_MS = 36000;      // se nulla cambia, salva lo stato solo ogni tanto
 
 Preferences prefs;
 String site, code;
@@ -20,6 +21,8 @@ NimBLEClient *client = nullptr;
 NimBLERemoteCharacteristic *chr = nullptr;
 HeaterStatus st;
 uint32_t stAt = 0, lastStatus = 0, lastSync = 0, wifiOkAt = 0;
+String savedBody;                   // ultimo stato salvato dalla plancia
+uint32_t savedAt = 0;
 portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 
 void onNotify(NimBLERemoteCharacteristic *, uint8_t *data, size_t len, bool) {
@@ -103,11 +106,16 @@ void sync() {
     if (s.level >= 0) doc["level"] = s.level;
     doc["room"] = s.room; doc["body"] = s.body; doc["volt"] = s.volt; doc["error"] = s.error;
   }
+  String state;
+  serializeJson(doc, state);
+  bool save = state != savedBody || millis() - savedAt >= SAVE_MS;   // risparmia comandi del piano gratuito
+  doc["save"] = save;
   String body;
   serializeJson(doc, body);
   int status = http.POST(body);
   Serial.printf("Plancia: %d\n", status);
   if (status == 200) {
+    if (save) { savedBody = state; savedAt = millis(); }
     JsonDocument reply;
     if (!deserializeJson(reply, http.getString())) {
       const char *cmd = reply["command"];

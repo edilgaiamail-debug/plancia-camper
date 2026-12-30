@@ -655,12 +655,13 @@ new MutationObserver(heat).observe(b,{attributes:true});heat();
   var holdUntil=0, online=false;
   function note(text){el('heater-state').textContent=text;holdUntil=Date.now()+12000}
   function load(){
+    if(document.hidden)return;
     var x=new XMLHttpRequest();
     x.open('GET','/api/heater',true);
     x.onload=function(){
       online=false;
       var d={};try{d=JSON.parse(x.responseText)}catch(e){}
-      var fresh=x.status===200&&d.updated_at&&(Date.now()/1000-d.updated_at)<45;
+      var fresh=x.status===200&&d.updated_at&&(Date.now()/1000-d.updated_at)<90;
       var has=fresh&&d.on!==undefined;
       online=!!has;
       el('heater-room').textContent=has?Math.round(d.room)+' °C':'-- °C';
@@ -689,7 +690,7 @@ new MutationObserver(heat).observe(b,{attributes:true});heat();
     x.onerror=function(){note('Comando non inviato')};
     x.send(JSON.stringify({action:action}));
   })});
-  load();setInterval(load,10000);
+  load();setInterval(load,20000);
 })();
 </script>
 </body>

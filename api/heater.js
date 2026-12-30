@@ -41,7 +41,7 @@ module.exports = async function (req, res) {
       ['connected', 'on', 'step', 'mode', 'set', 'level', 'room', 'body', 'volt', 'error'].forEach((k) => {
         if (typeof body[k] === 'number' || typeof body[k] === 'boolean') state[k] = body[k];
       });
-      await redis(['SET', 'heater:state', JSON.stringify(state), 'EX', 86400]);
+      if (body.save !== false) await redis(['SET', 'heater:state', JSON.stringify(state), 'EX', 86400]);
       const command = await redis(['GETDEL', 'heater:command']);
       return res.status(200).json(command ? { command } : {});
     }
