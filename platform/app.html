@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1218">
+<title>Plancia Camper — Area personale</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1218;--panel:#13212a;--line:#29404c;--text:#eef7f8;--muted:#9bb0ba;--green:#73f5a4;--cyan:#65d9ee;--red:#ff8c8c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#21404b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:980px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 34px}.brand{font-weight:900;letter-spacing:.08em;font-size:19px}.brand span{color:var(--green)}.status{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:7px 12px}.hero{padding:10px 0 28px}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}h1{font-size:clamp(34px,6vw,54px);line-height:1.04;letter-spacing:-.04em;margin:12px 0}h1 em{font-style:normal;color:var(--green)}.lead{color:var(--muted);max-width:650px}.panel{background:linear-gradient(145deg,#172a34,#101b22);border:1px solid var(--line);border-radius:20px;padding:22px;margin:18px 0;box-shadow:0 18px 55px #0003}.panel h2{margin:0 0 5px;font-size:22px}.muted{color:var(--muted)}.tabs{display:flex;gap:8px;margin:18px 0}.tab,button{font:inherit;cursor:pointer}.tab{background:#0d1920;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:9px 14px}.tab.active{color:var(--green);border-color:var(--green)}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,select{width:100%;padding:12px 13px;background:#0b171d;border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit}input:focus,select:focus{outline:2px solid #73f5a455;border-color:var(--green)}.primary,.secondary,.danger{border-radius:11px;padding:11px 16px;font-weight:800;border:1px solid transparent}.primary{background:var(--green);color:#082016}.secondary{background:transparent;color:var(--text);border-color:var(--line)}.danger{background:#321e22;color:#ffc1c1;border-color:#60333a}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.hidden{display:none!important}.message{margin-top:13px;color:var(--cyan);font-size:13px;min-height:20px}.message.error{color:var(--red)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.camper{background:#0e1a21;border:1px solid var(--line);border-radius:14px;padding:16px}.camper h3{margin:0 0 4px}.badge{display:inline-block;color:var(--green);font-size:11px;border:1px solid #35634b;border-radius:20px;padding:3px 8px;margin-top:8px}.rule{height:1px;background:var(--line);margin:18px 0}.footer{font-size:12px;color:var(--muted);padding:24px 0;border-top:1px solid var(--line);margin-top:26px}@media(max-width:600px){.wrap{padding:17px}.grid{grid-template-columns:1fr}.panel{padding:17px}.status{font-size:10px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">PLANCIA <span>CAMPER</span></div><div class="status" id="connectionStatus">Collegamento backend in verifica…</div></header>
+<section class="hero"><div class="eyebrow">Area personale · accesso protetto</div><h1>La tua plancia,<br><em>il tuo camper.</em></h1><p class="lead">Crea il tuo account e registra il camper. Questa prima versione abilita identità e gestione del profilo camper; i dispositivi e i dati reali saranno collegati nelle fasi successive.</p></section>
+
+<section class="panel" id="authPanel">
+<h2>Accedi o crea un account</h2><p class="muted">Usa la tua email. Se la verifica email è attiva, dopo la registrazione dovrai confermare il messaggio ricevuto.</p>
+<div class="tabs"><button class="tab active" id="loginTab" type="button">Accedi</button><button class="tab" id="signupTab" type="button">Registrati</button></div>
+<form id="authForm">
+<div id="nameField" class="hidden"><label for="displayName">Nome visualizzato</label><input id="displayName" autocomplete="name" maxlength="80" placeholder="Come vuoi essere chiamato"></div>
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" required placeholder="nome@email.it">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Almeno 8 caratteri">
+<div class="actions"><button class="primary" id="authSubmit" type="submit">Accedi</button></div>
+</form><div class="message" id="authMessage" role="status" aria-live="polite"></div>
+</section>
+
+<section class="panel hidden" id="appPanel">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">Area personale</div><h2 id="welcome">Benvenuto</h2><p class="muted" id="accountEmail"></p></div><button class="secondary" id="signOut" type="button">Esci</button></div>
+<div class="rule"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>I miei camper</h2><p class="muted">I camper sono visibili soltanto al rispettivo proprietario.</p></div><span class="badge" id="planBadge">PIANO FREE</span></div>
+<div class="grid" id="camperList" style="margin-top:15px"></div>
+<div class="rule"></div>
+<h2>Aggiungi un camper</h2>
+<form id="camperForm">
+<label for="camperName">Nome del camper</label><input id="camperName" required maxlength="80" placeholder="Es. Il mio camper">
+<div class="grid"><div><label for="manufacturer">Marca</label><input id="manufacturer" maxlength="80" placeholder="Es. Adria"></div><div><label for="model">Modello</label><input id="model" maxlength="80" placeholder="Es. 1989"></div></div>
+<label for="year">Anno (facoltativo)</label><input id="year" type="number" min="1950" max="2100" placeholder="1989">
+<div class="actions"><button class="primary" type="submit">Salva camper</button></div>
+</form><div class="message" id="camperMessage" role="status" aria-live="polite"></div>
+</section>
+<footer class="footer">PLANCIA CAMPER · Versione iniziale in sviluppo. Nessun dispositivo è ancora collegato e nessun dato dimostrativo viene mostrato come reale.</footer>
+</main>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL = 'https://nqonowrqrcetfipxxtux.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_CJJcES7JpozuQz7buwEJ9w_M6FZi4AS';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let mode = 'login';
+let currentUser = null;
+const el = id => document.getElementById(id);
+const say = (id, message, error=false) => { el(id).textContent=message; el(id).classList.toggle('error',error); };
+el('connectionStatus').textContent = 'Backend Supabase configurato';
+function setMode(next){
+  mode=next;
+  el('loginTab').classList.toggle('active',mode==='login');
+  el('signupTab').classList.toggle('active',mode==='signup');
+  el('nameField').classList.toggle('hidden',mode!=='signup');
+  el('authSubmit').textContent=mode==='login'?'Accedi':'Crea account';
+  el('password').autocomplete=mode==='login'?'current-password':'new-password';
+  say('authMessage','');
+}
+el('loginTab').addEventListener('click',()=>setMode('login'));
+el('signupTab').addEventListener('click',()=>setMode('signup'));
+el('authForm').addEventListener('submit',async event=>{
+  event.preventDefault(); el('authSubmit').disabled=true; say('authMessage','Attendi…');
+  const email=el('email').value.trim(); const password=el('password').value;
+  try{
+    if(mode==='signup'){
+      const display_name=el('displayName').value.trim();
+      const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name}}});
+      if(error) throw error;
+      if(data.session){await showApp(data.user);} else {say('authMessage','Registrazione avviata. Controlla la tua email e conferma l’account, poi torna qui per accedere.');}
+    }else{
+      const {data,error}=await supabase.auth.signInWithPassword({email,password});
+      if(error) throw error;
+      await showApp(data.user);
+    }
+  }catch(error){say('authMessage',error.message||'Operazione non riuscita.',true);}
+  finally{el('authSubmit').disabled=false;}
+});
+async function showApp(user){
+  currentUser=user;
+  el('authPanel').classList.add('hidden');el('appPanel').classList.remove('hidden');
+  el('welcome').textContent='La tua area personale';
+  el('accountEmail').textContent=user.email||'';
+  const displayName=user.user_metadata?.display_name;
+  if(displayName) el('welcome').textContent='Ciao, '+displayName;
+  const {error:profileError}=await supabase.from('profiles').upsert({id:user.id,display_name:displayName||null},{onConflict:'id'});
+  if(profileError) throw profileError;
+  await loadCampers();
+}
+async function loadCampers(){
+  const {data,error}=await supabase.from('campers').select('id,name,manufacturer,model,year,created_at').order('created_at',{ascending:false});
+  if(error) throw error;
+  const list=el('camperList');list.replaceChildren();
+  if(!data.length){const empty=document.createElement('div');empty.className='camper muted';empty.textContent='Non hai ancora aggiunto un camper. Usa il modulo qui sotto per iniziare.';list.append(empty);return;}
+  for(const camper of data){
+    const card=document.createElement('article');card.className='camper';
+    const title=document.createElement('h3');title.textContent=camper.name;card.append(title);
+    const details=[camper.manufacturer,camper.model,camper.year].filter(Boolean).join(' · ');
+    const p=document.createElement('p');p.className='muted';p.textContent=details||'Dettagli non inseriti';card.append(p);
+    const badge=document.createElement('span');badge.className='badge';badge.textContent='REGISTRATO';card.append(badge);list.append(card);
+  }
+}
+el('camperForm').addEventListener('submit',async event=>{
+  event.preventDefault();if(!currentUser)return;
+  const year=el('year').value?Number(el('year').value):null;
+  if(year!==null&&(!Number.isInteger(year)||year<1950||year>2100)){say('camperMessage','Inserisci un anno valido.',true);return;}
+  const payload={owner_id:currentUser.id,name:el('camperName').value.trim(),manufacturer:el('manufacturer').value.trim()||null,model:el('model').value.trim()||null,year};
+  const submit=el('camperForm').querySelector('button[type=submit]');submit.disabled=true;
+  try{
+    const {error}=await supabase.from('campers').insert(payload);if(error)throw error;
+    el('camperForm').reset();say('camperMessage','Camper salvato correttamente.');
+    await loadCampers();
+  }catch(error){say('camperMessage',error.message||'Salvataggio non riuscito.',true);}
+  finally{submit.disabled=false;}
+});
+el('signOut').addEventListener('click',async()=>{
+  const {error}=await supabase.auth.signOut();
+  if(error){say('camperMessage',error.message,true);return;}
+  currentUser=null;el('appPanel').classList.add('hidden');el('authPanel').classList.remove('hidden');el('authForm').reset();setMode('login');
+});
+supabase.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){currentUser=null;el('appPanel').classList.add('hidden');el('authPanel').classList.remove('hidden');}
+});
+const {data:{session}}=await supabase.auth.getSession();
+if(session?.user){try{await showApp(session.user);}catch(error){say('authMessage',error.message||'Errore nel caricamento profilo.',true);}}
+</script>
+</body></html>
