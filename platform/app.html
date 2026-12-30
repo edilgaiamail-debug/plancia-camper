@@ -108,10 +108,16 @@ async function showApp(user){
   if(profileError) throw profileError;
   await loadCampers();
 }
-let campersCache=[];\nasync function loadCampers(){
+let campersCache=[];
+async function loadCampers(){
   const {data,error}=await supabase.from('campers').select('id,name,manufacturer,model,year,created_at').order('created_at',{ascending:false});
   if(error) throw error;
-  campersCache=data||[];\n  const list=el('camperList');list.replaceChildren();\n  const selector=el('selectedCamper');selector.replaceChildren();\n  for(const c of campersCache){const option=document.createElement('option');option.value=c.id;option.textContent=c.name;selector.append(option);}\n  el('dashboardPanel').classList.toggle('hidden',!campersCache.length);\n  if(campersCache.length){await loadDevices();await loadLayout();}
+  campersCache=data||[];
+  const list=el('camperList');list.replaceChildren();
+  const selector=el('selectedCamper');selector.replaceChildren();
+  for(const c of campersCache){const option=document.createElement('option');option.value=c.id;option.textContent=c.name;selector.append(option);}
+  el('dashboardPanel').classList.toggle('hidden',!campersCache.length);
+  if(campersCache.length){await loadDevices();await loadLayout();}
   if(!data.length){const empty=document.createElement('div');empty.className='camper muted';empty.textContent='Non hai ancora aggiunto un camper. Usa il modulo qui sotto per iniziare.';list.append(empty);return;}
   for(const camper of data){
     const card=document.createElement('article');card.className='camper';
