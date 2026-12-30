@@ -165,18 +165,31 @@ async function loadVrmConnection(){
   const {data,error}=await supabase.functions.invoke('get-vrm-connection',{body:{}});
   if(error||!data?.ok){say('vrmMessage',data?.error||'Impossibile leggere lo stato del collegamento Victron.',true);return;}
   const connection=data.connection;
-  if(connection?.status==='connected'){
-    el('vrmStatus').textContent='ACCOUNT COLLEGATO';
-    el('vrmInstallations').replaceChildren();
-    const option=document.createElement('option');option.value=String(connection.selected_installation_id||'');option.textContent=connection.selected_installation_name||'Seleziona installazione';el('vrmInstallations').append(option);
-    el('vrmInstallations').disabled=false;
-    el('saveVrmInstallation').disabled=!connection.selected_installation_id;
-    say('vrmMessage',connection.selected_installation_id?'Installazione attiva: '+(connection.selected_installation_name||connection.selected_installation_id):'Account collegato. Seleziona un’installazione.');
-  }else{
-    el('vrmStatus').textContent=connection?.status==='reauth_required'?'RICONNESSIONE NECESSARIA':'NON COLLEGATO';
-    el('vrmInstallations').replaceChildren(new Option('Collega il tuo account Victron',''));
-    el('vrmInstallations').disabled=true;el('saveVrmInstallation').disabled=true;
+  const select=el('vrmInstallations');select.replaceChildren();
+  if(!connection){
+    el('vrmStatus').textContent='NON COLLEGATO';
+    select.append(new Option('Collega il tuo account Victron',''));select.disabled=true;el('saveVrmInstallation').disabled=true;return;
   }
+  if(connection.status==='reauth_required'){
+    el('vrmStatus').textContent='RICONNESSIONE NECESSARIA';
+    select.append(new Option('Ricollega il tuo account Victron',''));select.disabled=true;el('saveVrmInstallation').disabled=true;
+    say('vrmMessage','Il token Victron non è più valido. Inserisci un nuovo token per ricollegare l’account.',true);return;
+  }
+  const installations=data.installations||[];
+  if(!installations.length){
+    el('vrmStatus').textContent='ACCOUNT COLLEGATO';
+    select.append(new Option('Nessuna installazione disponibile',''));select.disabled=true;el('saveVrmInstallation').disabled=true;
+    say('vrmMessage','Account Victron collegato, ma non risultano installazioni accessibili.');return;
+  }
+  for(const site of installations){
+    const option=new Option(site.name,site.id);
+    if(String(site.id)===String(connection.selected_installation_id??''))option.selected=true;
+    select.append(option);
+  }
+  select.disabled=false;
+  el('saveVrmInstallation').disabled=!connection.selected_installation_id;
+  el('vrmStatus').textContent='ACCOUNT COLLEGATO';
+  say('vrmMessage',connection.selected_installation_id?'Installazione attiva: '+(connection.selected_installation_name||connection.selected_installation_id):'Account collegato. Seleziona l’installazione da associare.');
 }
 el('connectVrm').addEventListener('click',async()=>{
   const token=el('vrmToken').value.trim();
