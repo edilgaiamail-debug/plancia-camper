@@ -69,6 +69,7 @@ inline bool parseStatus(const uint8_t *in, size_t len, HeaterStatus &s) {
     s.body = s16(256 * d[14] + d[13]);
     s.room = (float)s16(256 * d[16] + d[15]);
     s.error = aa66 ? (d[17] & 0x3F) : d[4];
+    if (aa66 && s.level >= 0) s.level = clampi(s.level, 1, 10);
   }
   return true;
 }
