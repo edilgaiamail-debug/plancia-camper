@@ -56,9 +56,15 @@ async function sendNext() {
         }
       }
       if (!delivered) {
-        process.stderr.write('Invio sospeso: il primo messaggio resta in coda. Riavvio del bridge necessario per riprendere.\n');
+        process.stderr.write('Invio temporaneamente sospeso: il primo messaggio resta in coda; nuovo tentativo automatico tra ' + Math.round(retryDelayMs / 1000) + ' s.\\n');
+        retryTimer = setTimeout(() => {
+          retryTimer = null;
+          void sendNext();
+        }, retryDelayMs);
+        retryDelayMs = Math.min(300000, retryDelayMs * 2);
         break;
       }
+      retryDelayMs = 5000;
     }
   } finally {
     sending = false;
