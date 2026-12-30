@@ -54,3 +54,38 @@ Sono accettate da 1 a 20 letture per richiesta. I valori numerici devono essere 
 - L'endpoint HTTP non implementa ancora un rate limit distribuito per dispositivo. Il limite di 20 letture per richiesta è una validazione del payload, non una protezione completa contro abusi.
 - Per MQTT, Victron VRM, Tuya/Smart Life e FOSSiBOT occorrono adapter specifici e test con account/dispositivi reali. Nessuna di queste integrazioni è da considerare già operativa.
 - I comandi remoti verso prese, pompe, boiler o riscaldamento non sono esposti da questo endpoint.
+
+## Bridge MQTT generico
+
+È disponibile un bridge Node.js di esempio in [platform/mqtt-bridge/bridge.mjs](./mqtt-bridge/bridge.mjs). Si collega a un broker MQTT già esistente, ascolta un topic e inoltra i messaggi all'endpoint HTTPS. Non legge direttamente protocolli proprietari Victron, Tuya o FOSSiBOT: il publisher sul topic deve già convertire i dati nel formato standard.
+
+Requisiti: Node.js 20 o superiore e un broker MQTT raggiungibile. Nella cartella del bridge:
+
+```sh
+npm init -y
+npm install mqtt
+```
+
+Configurare le variabili d'ambiente (non inserirle nel repository):
+
+```sh
+export MQTT_URL='mqtts://broker.example:8883'
+export MQTT_USERNAME='utente'
+export MQTT_PASSWORD='password'
+export MQTT_TOPIC='camper/dispositivo/telemetry'
+export DEVICE_INGEST_TOKEN='pc1_<token>'
+node bridge.mjs
+```
+
+Il messaggio MQTT deve avere questa struttura:
+
+```json
+{
+  "metrics": [
+    { "metric": "state_of_charge", "value_numeric": 82.4, "unit": "%" },
+    { "metric": "voltage", "value_numeric": 13.28, "unit": "V" }
+  ]
+}
+```
+
+Il bridge serializza gli invii e usa QoS 1 per la sottoscrizione. In questa versione gli errori d'invio vengono registrati e il messaggio fallito non viene messo in una coda persistente: non va ancora considerato un servizio di produzione resiliente. Proteggere broker, credenziali e token; usare TLS (`mqtts://`) quando disponibile.
