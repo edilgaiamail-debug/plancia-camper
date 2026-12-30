@@ -1,4 +1,6 @@
 import mqtt from 'mqtt';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 
 const brokerUrl = process.env.MQTT_URL;
 const mqttUsername = process.env.MQTT_USERNAME;
@@ -7,12 +9,39 @@ const topic = process.env.MQTT_TOPIC;
 const ingestUrl = process.env.INGEST_URL || 'https://nqonowrqrcetfipxxtux.supabase.co/functions/v1/ingest-device-telemetry';
 const deviceToken = process.env.DEVICE_INGEST_TOKEN;
 const maxQueue = Number(process.env.MQTT_MAX_QUEUE || 1000);
+const queueFile = resolve(process.env.MQTT_QUEUE_FILE || './mqtt-queue.json');
 
 if (!brokerUrl || !topic || !deviceToken) throw new Error('Impostare MQTT_URL, MQTT_TOPIC e DEVICE_INGEST_TOKEN.');
 if (!/^pc1_[a-f0-9]{64}$/.test(deviceToken)) throw new Error('DEVICE_INGEST_TOKEN non ha il formato previsto.');
 if (!Number.isInteger(maxQueue) || maxQueue < 1 || maxQueue > 10000) throw new Error('MQTT_MAX_QUEUE deve essere un intero tra 1 e 10000.');
 
 const queue = [];
+let queueWrite = Promise.resolve();
+
+async function persistQueue() {
+  const snapshot = JSON.stringify({ version: 1, saved_at: new Date().toISOString(), messages: queue });
+  const tempFile = queueFile + '.tmp';
+  queueWrite = queueWrite.then(async () => {
+    await mkdir(dirname(queueFile), { recursive: true });
+    await writeFile(tempFile, snapshot, { encoding: 'utf8', mode: 0o600 });
+    await rename(tempFile, queueFile);
+  });
+  return queueWrite;
+}
+
+try {
+  const saved = JSON.parse(await readFile(queueFile, 'utf8'));
+  if (saved?.version !== 1 || !Array.isArray(saved.messages) || saved.messages.length > maxQueue ||
+      saved.messages.some(item => !Array.isArray(item?.metrics) || item.metrics.length < 1 || item.metrics.length > 20)) {
+    throw new Error('Formato o dimensione della coda persistente non valido; file conservato per ispezione.');
+  }
+  queue.push(...saved.messages);
+  process.stdout.write('Ripristinati ' + queue.length + ' messaggi dalla coda persistente.\\n');
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+  await persistQueue();
+}
+
 let sending = false;
 let stopped = false;
 let retryTimer = null;
@@ -47,6 +76,7 @@ async function sendNext() {
           const result = await response.json();
           if (!result.ok) throw new Error('Endpoint non ha confermato la ricezione.');
           queue.shift();
+          await persistQueue();
           process.stdout.write('Ricevute ' + (result.inserted ?? payload.metrics.length) + ' letture; in coda: ' + queue.length + '\n');
           delivered = true;
           break;
@@ -87,11 +117,11 @@ client.on('message', (_receivedTopic, raw) => {
     if (!Array.isArray(message.metrics) || message.metrics.length < 1 || message.metrics.length > 20) throw new Error('Il messaggio deve contenere da 1 a 20 elementi in metrics.');
     if (queue.length >= maxQueue) throw new Error('Coda piena: messaggio scartato per proteggere la memoria.');
     queue.push({ metrics: message.metrics });
+    void persistQueue().then(() => sendNext()).catch(error => process.stderr.write('Salvataggio coda fallito: ' + error.message + '\\n'));
     if (retryTimer) {
       clearTimeout(retryTimer);
       retryTimer = null;
     }
-    void sendNext();
   } catch (error) {
     process.stderr.write('Messaggio MQTT ignorato: ' + error.message + '\n');
   }
