@@ -32,6 +32,17 @@
 <div class="grid" id="camperList" style="margin-top:15px"></div>
 <div class="rule"></div>
 <section id="dashboardPanel" class="hidden">
+  <section class="camper" style="margin-bottom:18px">
+    <div class="eyebrow">Prima integrazione · Victron</div>
+    <h3>Verifica collegamento VRM</h3>
+    <p class="muted">Controlla che il token e l’ID installazione Victron siano validi. Per ora il token viene usato soltanto per questa verifica: non viene salvato né mostrato nei log.</p>
+    <form id="vrmTestForm">
+      <label for="vrmInstallationId">ID installazione VRM</label><input id="vrmInstallationId" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" required placeholder="Es. 123456">
+      <label for="vrmToken">Token API VRM</label><input id="vrmToken" type="password" autocomplete="off" minlength="12" maxlength="512" required placeholder="Incolla il token VRM">
+      <div class="actions"><button class="primary" type="submit">Verifica collegamento</button></div>
+    </form>
+    <div class="message" id="vrmMessage" role="status" aria-live="polite"></div>
+  </section>
   <div class="eyebrow">Configurazione plancia</div><h2>Dispositivi del camper</h2>
   <p class="muted">Registra qui le apparecchiature. I valori compariranno quando sarà attiva la relativa integrazione dati.</p>
   <label for="selectedCamper">Camper selezionato</label><select id="selectedCamper"></select>
@@ -164,6 +175,23 @@ async function loadDevices(){
     list.append(card);
   }
 }
+el('vrmTestForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=el('vrmTestForm').querySelector('button[type=submit]');
+  const token=el('vrmToken').value.trim();
+  const installationId=el('vrmInstallationId').value.trim();
+  button.disabled=true;say('vrmMessage','Verifica in corso…');
+  try{
+    const {data,error}=await supabase.functions.invoke('test-vrm-connection',{body:{token,installationId}});
+    if(error)throw error;
+    if(!data?.ok)throw new Error(data?.error||'Verifica non riuscita.');
+    say('vrmMessage',data.message+' Diagnostiche ricevute: '+data.diagnosticsReceived+'.');
+    el('vrmToken').value='';
+  }catch(error){
+    say('vrmMessage',error.message||'Errore durante la verifica VRM.',true);
+    el('vrmToken').value='';
+  }finally{button.disabled=false;}
+});
 el('selectedCamper').addEventListener('change',()=>loadDevices().catch(e=>say('deviceMessage',e.message,true)));
 el('deviceForm').addEventListener('submit',async event=>{
   event.preventDefault();const camperId=el('selectedCamper').value;if(!camperId)return;
