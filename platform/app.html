@@ -12,7 +12,7 @@
 </head>
 <body><main class="wrap">
 <header class="top"><div class="brand">PLANCIA <span>CAMPER</span></div><div class="status" id="connectionStatus">Collegamento backend in verifica…</div></header>
-<section class="hero"><div class="eyebrow">Area personale · accesso protetto</div><h1>La tua plancia,<br><em>il tuo camper.</em></h1><p class="lead">Crea il tuo account e registra il camper. Questa prima versione abilita identità e gestione del profilo camper; i dispositivi e i dati reali saranno collegati nelle fasi successive.</p></section>
+<section class="hero"><div class="eyebrow">Area personale · accesso protetto</div><h1>La tua plancia,<br><em>il tuo camper.</em></h1><p class="lead">Crea il tuo account, registra il camper e raccogli le letture dei dispositivi tramite il collegamento sicuro. Le integrazioni automatiche dei produttori sono in sviluppo.</p></section>
 
 <section class="panel" id="authPanel">
 <h2>Accedi o crea un account</h2><p class="muted">Usa la tua email. Se la verifica email è attiva, dopo la registrazione dovrai confermare il messaggio ricevuto.</p>
@@ -41,6 +41,7 @@
   <div class="eyebrow">Configurazione plancia</div><h2>Dispositivi del camper</h2>
   <p class="muted">Registra le apparecchiature e controlla le ultime letture ricevute. Per i dispositivi compatibili puoi generare una credenziale dedicata: il token viene mostrato una sola volta. Le letture sintetiche sono sempre contrassegnate come DEMO.</p>
   <label for="selectedCamper">Camper selezionato</label><select id="selectedCamper"></select>
+  <div class="actions"><button class="secondary" id="refreshDevices" type="button">Aggiorna letture</button></div>
   <div class="grid" id="deviceList" style="margin-top:14px"></div>
   <div class="rule"></div><h3>Aggiungi dispositivo</h3>
   <form id="deviceForm">
@@ -176,7 +177,8 @@ async function loadDevices(){
       for(const item of metrics){
         const line=document.createElement('p');line.style.margin='5px 0';line.style.fontSize='13px';
         const value=item.value_numeric!==null&&item.value_numeric!==undefined?String(item.value_numeric):item.value_text??'—';
-        const metricNames={state_of_charge:'Carica batteria',voltage:'Tensione',current:'Corrente',power:'Potenza',solar_power:'Potenza solare',output_power:'Potenza in uscita',temperature:'Temperatura',humidity:'Umidità'};\n        line.textContent=(metricNames[item.metric]||item.metric)+': '+value+(item.unit?' '+item.unit:'')+(item.metadata?.is_demo?' · DEMO':'');
+        const metricNames={state_of_charge:'Carica batteria',voltage:'Tensione',current:'Corrente',power:'Potenza',solar_power:'Potenza solare',output_power:'Potenza in uscita',temperature:'Temperatura',humidity:'Umidità'};
+        line.textContent=(metricNames[item.metric]||item.metric)+': '+value+(item.unit?' '+item.unit:'')+(item.metadata?.is_demo?' · DEMO':'');
         readingsBox.append(line);
       }
       card.append(readingsBox);
@@ -188,6 +190,7 @@ async function loadDevices(){
   }
 }
 el('selectedCamper').addEventListener('change',()=>loadDevices().catch(e=>say('deviceMessage',e.message,true)));
+el('refreshDevices').addEventListener('click',async()=>{const button=el('refreshDevices');button.disabled=true;button.textContent='Aggiornamento…';try{await loadDevices();say('deviceMessage','Letture aggiornate.');}catch(e){say('deviceMessage',e.message||'Aggiornamento non riuscito.',true);}finally{button.disabled=false;button.textContent='Aggiorna letture';}});
 el('deviceForm').addEventListener('submit',async event=>{
   event.preventDefault();const camperId=el('selectedCamper').value;if(!camperId)return;
   const button=el('deviceForm').querySelector('button');button.disabled=true;
