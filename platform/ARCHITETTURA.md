@@ -183,3 +183,21 @@ Stripe va implementato prima in modalità test. Checkout, webhook firmati e idem
 - I dati demo sono sempre marcati come sintetici e non confusi con telemetria reale.
 - I dati batteria mostrano timestamp e stato di aggiornamento.
 - Nessuna modifica o deploy production della Plancia Adria senza autorizzazione esplicita.
+
+
+### Connettore VRM — codice predisposto
+
+Il sorgente della Edge Function `connect-vrm` è stato aggiunto in `platform/supabase/functions/connect-vrm/index.ts` sul branch di sviluppo. La funzione:
+- richiede un JWT Supabase valido e controlla che il piano sia attivo;
+- verifica il Personal Access Token con `GET /v2/users/me` e `X-Authorization: Token …`;
+- recupera le installazioni da `GET /v2/users/{idUser}/installations`;
+- cifra il token con AES-256-GCM (chiave raw da 32 byte codificata Base64) e lo salva solo nella tabella server-only;
+- restituisce al browser esclusivamente l'elenco installazioni e lo stato del collegamento.
+
+Prima del deploy:
+1. Generare una chiave casuale da 32 byte e codificarla in Base64, senza inserirla nel repository.
+2. Configurare il secret `VRM_TOKEN_ENCRYPTION_KEY` in Supabase → Edge Functions → Secrets.
+3. Verificare che i secret Supabase server-side richiesti siano disponibili.
+4. Eseguire i test con un account VRM dedicato e poi distribuire la funzione.
+
+La funzione non è stata ancora deployata: senza il secret di cifratura risponde intenzionalmente con HTTP 503. Non è stato eseguito alcun test con token VRM reale.
