@@ -48,6 +48,15 @@ let retryTimer = null;
 let retryDelayMs = 5000;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+function scheduleRetry() {
+  if (stopped || retryTimer || queue.length === 0) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    void sendNext();
+  }, retryDelayMs);
+  retryDelayMs = Math.min(300000, retryDelayMs * 2);
+}
+
 const client = mqtt.connect(brokerUrl, {
   username: mqttUsername || undefined,
   password: mqttPassword || undefined,
@@ -87,17 +96,16 @@ async function sendNext() {
       }
       if (!delivered) {
         process.stderr.write('Invio temporaneamente sospeso: il primo messaggio resta in coda; nuovo tentativo automatico tra ' + Math.round(retryDelayMs / 1000) + ' s.\n');
-        retryTimer = setTimeout(() => {
-          retryTimer = null;
-          void sendNext();
-        }, retryDelayMs);
-        retryDelayMs = Math.min(300000, retryDelayMs * 2);
+        scheduleRetry();
         break;
       }
       retryDelayMs = 5000;
     }
   } finally {
     sending = false;
+    // A message may arrive while a failed send is unwinding and cancel its timer.
+    // Re-arm the retry here so queued messages cannot stall silently.
+    if (queue.length && !retryTimer && !stopped) scheduleRetry();
   }
 }
 
