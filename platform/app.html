@@ -31,6 +31,24 @@
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>I miei camper</h2><p class="muted">I camper sono visibili soltanto al rispettivo proprietario.</p></div><span class="badge" id="planBadge">PIANO FREE</span></div>
 <div class="grid" id="camperList" style="margin-top:15px"></div>
 <div class="rule"></div>
+<section id="dashboardPanel" class="hidden">
+  <div class="eyebrow">Configurazione plancia</div><h2>Dispositivi del camper</h2>
+  <p class="muted">Registra qui le apparecchiature. I valori compariranno quando sarà attiva la relativa integrazione dati.</p>
+  <label for="selectedCamper">Camper selezionato</label><select id="selectedCamper"></select>
+  <div class="grid" id="deviceList" style="margin-top:14px"></div>
+  <div class="rule"></div><h3>Aggiungi dispositivo</h3>
+  <form id="deviceForm">
+    <label for="deviceName">Nome visualizzato</label><input id="deviceName" required maxlength="80" placeholder="Es. SmartShunt 12V">
+    <div class="grid"><div><label for="deviceCategory">Categoria</label><select id="deviceCategory"><option value="battery">Batteria / SmartShunt</option><option value="solar">Solare</option><option value="power_station">Power station</option><option value="temperature">Temperatura / umidità</option><option value="heater">Riscaldamento</option><option value="boiler">Boiler</option><option value="fridge">Frigorifero</option><option value="plug">Presa</option><option value="pump">Pompa</option><option value="other">Altro</option></select></div>
+    <div><label for="deviceProvider">Sistema / produttore</label><select id="deviceProvider"><option value="victron">Victron</option><option value="tuya">Tuya / Smart Life / LSC</option><option value="mqtt">MQTT</option><option value="fossibot">FOSSiBOT</option><option value="manual">Inserimento manuale</option><option value="other">Altro</option></select></div></div>
+    <label for="externalDeviceId">ID dispositivo (facoltativo)</label><input id="externalDeviceId" maxlength="160" placeholder="ID fornito dall'integrazione">
+    <div class="actions"><button class="primary" type="submit">Registra dispositivo</button></div>
+  </form><div class="message" id="deviceMessage" role="status" aria-live="polite"></div>
+  <div class="rule"></div><h2>Layout della plancia</h2><p class="muted">Scegli il modello che vuoi usare. La preferenza viene salvata nel tuo account.</p>
+  <label for="layoutChoice">Layout</label><select id="layoutChoice"><option value="adria-1989">Adria 1989</option><option value="modern">Modern</option><option value="sport">Sport</option><option value="classic">Classic</option></select>
+  <div class="message" id="layoutMessage" role="status" aria-live="polite"></div>
+</section>
+<div class="rule"></div>
 <h2>Aggiungi un camper</h2>
 <form id="camperForm">
 <label for="camperName">Nome del camper</label><input id="camperName" required maxlength="80" placeholder="Es. Il mio camper">
@@ -90,10 +108,10 @@ async function showApp(user){
   if(profileError) throw profileError;
   await loadCampers();
 }
-async function loadCampers(){
+let campersCache=[];\nasync function loadCampers(){
   const {data,error}=await supabase.from('campers').select('id,name,manufacturer,model,year,created_at').order('created_at',{ascending:false});
   if(error) throw error;
-  const list=el('camperList');list.replaceChildren();
+  campersCache=data||[];\n  const list=el('camperList');list.replaceChildren();\n  const selector=el('selectedCamper');selector.replaceChildren();\n  for(const c of campersCache){const option=document.createElement('option');option.value=c.id;option.textContent=c.name;selector.append(option);}\n  el('dashboardPanel').classList.toggle('hidden',!campersCache.length);\n  if(campersCache.length){await loadDevices();await loadLayout();}
   if(!data.length){const empty=document.createElement('div');empty.className='camper muted';empty.textContent='Non hai ancora aggiunto un camper. Usa il modulo qui sotto per iniziare.';list.append(empty);return;}
   for(const camper of data){
     const card=document.createElement('article');card.className='camper';
@@ -103,6 +121,51 @@ async function loadCampers(){
     const badge=document.createElement('span');badge.className='badge';badge.textContent='REGISTRATO';card.append(badge);list.append(card);
   }
 }
+async function loadDevices(){
+  const camperId=el('selectedCamper').value;if(!camperId)return;
+  const {data,error}=await supabase.from('devices').select('id,name,category,provider,status,last_seen_at').eq('camper_id',camperId).order('created_at',{ascending:false});
+  if(error)throw error;
+  const list=el('deviceList');list.replaceChildren();
+  if(!data.length){const empty=document.createElement('div');empty.className='camper muted';empty.textContent='Nessun dispositivo registrato per questo camper.';list.append(empty);return;}
+  for(const device of data){
+    const card=document.createElement('article');card.className='camper';
+    const title=document.createElement('h3');title.textContent=device.name;card.append(title);
+    const details=document.createElement('p');details.className='muted';details.textContent=device.category+' · '+(device.provider||'provider non indicato');card.append(details);
+    const status=document.createElement('span');status.className='badge';status.textContent=device.status==='online'?'ONLINE':device.status==='offline'?'OFFLINE':'IN ATTESA DI COLLEGAMENTO';card.append(status);
+    list.append(card);
+  }
+}
+el('selectedCamper').addEventListener('change',()=>loadDevices().catch(e=>say('deviceMessage',e.message,true)));
+el('deviceForm').addEventListener('submit',async event=>{
+  event.preventDefault();const camperId=el('selectedCamper').value;if(!camperId)return;
+  const button=el('deviceForm').querySelector('button');button.disabled=true;
+  try{
+    const payload={camper_id:camperId,name:el('deviceName').value.trim(),category:el('deviceCategory').value,provider:el('deviceProvider').value,external_device_id:el('externalDeviceId').value.trim()||null};
+    const {error}=await supabase.from('devices').insert(payload);if(error)throw error;
+    el('deviceForm').reset();say('deviceMessage','Dispositivo registrato. Il collegamento dati sarà configurato nella fase di integrazione.');
+    await loadDevices();
+  }catch(error){say('deviceMessage',error.message||'Impossibile registrare il dispositivo.',true);}
+  finally{button.disabled=false;}
+});
+async function loadLayout(){
+  const {data,error}=await supabase.from('user_preferences').select('active_layout_id,preferences').eq('user_id',currentUser.id).maybeSingle();
+  if(error)throw error;
+  const {data:layouts, error:layoutError}=await supabase.from('layouts').select('id,layout_key,name,is_default').eq('owner_id',currentUser.id);
+  if(layoutError)throw layoutError;
+  if(data?.active_layout_id){const selected=layouts.find(x=>x.id===data.active_layout_id);if(selected)el('layoutChoice').value=selected.layout_key;}
+  else if(data?.preferences?.layout_key){el('layoutChoice').value=data.preferences.layout_key;}
+}
+el('layoutChoice').addEventListener('change',async()=>{
+  try{
+    const layoutKey=el('layoutChoice').value;
+    const {data:existing,error:readError}=await supabase.from('layouts').select('id').eq('owner_id',currentUser.id).eq('layout_key',layoutKey).maybeSingle();
+    if(readError)throw readError;
+    let layoutId=existing?.id;
+    if(!layoutId){const names={'adria-1989':'Adria 1989',modern:'Modern',sport:'Sport',classic:'Classic'};const {data,error}=await supabase.from('layouts').insert({owner_id:currentUser.id,name:names[layoutKey]||layoutKey,layout_key:layoutKey,is_default:layoutKey==='adria-1989'}).select('id').single();if(error)throw error;layoutId=data.id;}
+    const {error}=await supabase.from('user_preferences').upsert({user_id:currentUser.id,active_layout_id:layoutId,preferences:{layout_key:layoutKey}},{onConflict:'user_id'});if(error)throw error;
+    say('layoutMessage','Layout salvato nel tuo account.');
+  }catch(error){say('layoutMessage',error.message||'Impossibile salvare il layout.',true);}
+});
 el('camperForm').addEventListener('submit',async event=>{
   event.preventDefault();if(!currentUser)return;
   const year=el('year').value?Number(el('year').value):null;
