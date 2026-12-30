@@ -213,3 +213,6 @@ Sono stati aggiunti i sorgenti:
 - `select-vrm-installation`: ricontrolla che l'installazione appartenga all'account VRM collegato prima di salvarla.
 
 La colonna `selected_installation_name` è stata aggiunta al database per conservare il nome mostrato in UI. Nessuna di queste tre funzioni è ancora stata deployata. La UI non è quindi attiva in produzione e non è stata eseguita una prova end-to-end.
+
+
+È stato aggiunto anche `disconnect-vrm`: dopo conferma dell'utente elimina dal database server-only la connessione VRM associata al suo account. Il pulsante di disconnessione nell'area personale richiama questa funzione. Il token cifrato viene eliminato insieme alla riga; nessun token viene restituito al browser.
