@@ -48,7 +48,11 @@ Sono accettate da 1 a 20 letture per richiesta, con una sola occorrenza per metr
 ## Sicurezza e limiti attuali
 
 - Token casuale di 256 bit, mostrato una sola volta e memorizzato come hash.
-- La creazione del token richiede una sessione valida e verifica la proprietà del dispositivo tramite RLS.
+- `create-device-ingest-token` (versione 3, JWT richiesto), `generate-demo-telemetry` (versione 4, JWT richiesto) e `ingest-device-telemetry` (versione 3, token dispositivo verificato internamente) risultano deployate e ACTIVE.
+- Le tre funzioni verificano il piano e applicano i limiti FREE/PRO anche lato server. L'ingest disattiva il token e rifiuta le letture quando il piano del proprietario non consente più il dispositivo.
+- Il controllo frontend dei piani è una guida visiva, non un confine di sicurezza: RLS ed Edge Functions applicano i vincoli effettivi.
+- Il deploy è verificato, ma non è ancora stato eseguito un collaudo end-to-end con account FREE e PRO reali.
+- La creazione del token richiede una sessione valida, verifica la proprietà del dispositivo tramite RLS e controlla l'entitlement: FREE è limitato a batteria + provider Victron/SmartShunt ammesso; PRO può usare tutte le categorie.
 - Le credenziali possono essere revocate rigenerando il token; il precedente smette di funzionare.
 - Il token va trattato come una password: non inserirlo in app pubbliche, repository, screenshot o log.
 - L'endpoint HTTP non implementa ancora un rate limit distribuito per dispositivo. Il limite di 20 letture e 16 KB per richiesta è una validazione del payload, non una protezione completa contro abusi.
