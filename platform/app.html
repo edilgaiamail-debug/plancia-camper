@@ -48,6 +48,7 @@
     <div class="grid"><div><label for="deviceCategory">Categoria</label><select id="deviceCategory"><option value="battery">Batteria / SmartShunt</option><option value="solar">Solare</option><option value="power_station">Power station</option><option value="temperature">Temperatura / umidità</option><option value="heater">Riscaldamento</option><option value="boiler">Boiler</option><option value="fridge">Frigorifero</option><option value="plug">Presa</option><option value="pump">Pompa</option><option value="other">Altro</option></select></div>
     <div><label for="deviceProvider">Sistema / produttore</label><select id="deviceProvider"><option value="victron">Victron</option><option value="tuya">Tuya / Smart Life / LSC</option><option value="mqtt">MQTT</option><option value="fossibot">FOSSiBOT</option><option value="manual">Inserimento manuale</option><option value="other">Altro</option></select></div></div>
     <label for="externalDeviceId">ID dispositivo (facoltativo)</label><input id="externalDeviceId" maxlength="160" placeholder="ID fornito dall'integrazione">
+    <label style="display:flex;align-items:center;gap:9px;margin-top:14px"><input id="deviceDemoMode" type="checkbox" style="width:auto;accent-color:var(--green)"> Crea come dispositivo dimostrativo (solo dati sintetici)</label>
     <div class="actions"><button class="primary" type="submit">Registra dispositivo</button></div>
   </form><div class="message" id="deviceMessage" role="status" aria-live="polite"></div>
   <div class="rule"></div><h2>Layout della plancia</h2><p class="muted">Scegli il modello che vuoi usare. La preferenza viene salvata nel tuo account.</p>
@@ -135,7 +136,7 @@ async function loadCampers(){
 }
 async function loadDevices(){
   const camperId=el('selectedCamper').value;if(!camperId)return;
-  const {data,error}=await supabase.from('devices').select('id,name,category,provider,status,last_seen_at').eq('camper_id',camperId).order('created_at',{ascending:false});
+  const {data,error}=await supabase.from('devices').select('id,name,category,provider,status,last_seen_at,demo_mode').eq('camper_id',camperId).order('created_at',{ascending:false});
   if(error)throw error;
   const list=el('deviceList');list.replaceChildren();
   if(!data.length){const empty=document.createElement('div');empty.className='camper muted';empty.textContent='Nessun dispositivo registrato per questo camper.';list.append(empty);return;}
@@ -152,7 +153,12 @@ async function loadDevices(){
     const card=document.createElement('article');card.className='camper';
     const title=document.createElement('h3');title.textContent=device.name;card.append(title);
     const details=document.createElement('p');details.className='muted';details.textContent=device.category+' · '+(device.provider||'provider non indicato');card.append(details);
-    const status=document.createElement('span');status.className='badge';status.textContent=device.status==='online'?'ONLINE':device.status==='offline'?'OFFLINE':'IN ATTESA DI COLLEGAMENTO';card.append(status);
+    const status=document.createElement('span');status.className='badge';status.textContent=device.demo_mode?'DEMO · DATI SINTETICI':device.status==='online'?'ONLINE':device.status==='offline'?'OFFLINE':'IN ATTESA DI COLLEGAMENTO';card.append(status);
+    if(device.demo_mode){
+      const demoButton=document.createElement('button');demoButton.type='button';demoButton.className='secondary';demoButton.style.marginTop='12px';demoButton.textContent='Genera letture demo';
+      demoButton.addEventListener('click',async()=>{demoButton.disabled=true;demoButton.textContent='Generazione…';try{const {data,error}=await supabase.functions.invoke('generate-demo-telemetry',{body:{device_id:device.id}});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Generazione non riuscita');say('deviceMessage','Generate '+data.inserted+' letture dimostrative.');await loadDevices();}catch(e){say('deviceMessage',e.message||'Errore demo.',true);demoButton.disabled=false;demoButton.textContent='Genera letture demo';}});
+      card.append(demoButton);
+    }
     const metrics=latest.get(device.id)||[];
     if(metrics.length){
       const readingsBox=document.createElement('div');readingsBox.style.marginTop='12px';
@@ -175,9 +181,9 @@ el('deviceForm').addEventListener('submit',async event=>{
   event.preventDefault();const camperId=el('selectedCamper').value;if(!camperId)return;
   const button=el('deviceForm').querySelector('button');button.disabled=true;
   try{
-    const payload={camper_id:camperId,name:el('deviceName').value.trim(),category:el('deviceCategory').value,provider:el('deviceProvider').value,external_device_id:el('externalDeviceId').value.trim()||null};
+    const payload={camper_id:camperId,name:el('deviceName').value.trim(),category:el('deviceCategory').value,provider:el('deviceProvider').value,external_device_id:el('externalDeviceId').value.trim()||null,demo_mode:el('deviceDemoMode').checked};
     const {error}=await supabase.from('devices').insert(payload);if(error)throw error;
-    el('deviceForm').reset();say('deviceMessage','Dispositivo registrato. Il collegamento dati sarà configurato nella fase di integrazione.');
+    el('deviceForm').reset();say('deviceMessage','Dispositivo registrato. Se hai attivato la modalità demo puoi generare letture sintetiche; altrimenti resta in attesa del collegamento reale.');
     await loadDevices();
   }catch(error){say('deviceMessage',error.message||'Impossibile registrare il dispositivo.',true);}
   finally{button.disabled=false;}
