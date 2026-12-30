@@ -21,8 +21,15 @@
 <div id="nameField" class="hidden"><label for="displayName">Nome visualizzato</label><input id="displayName" autocomplete="name" maxlength="80" placeholder="Come vuoi essere chiamato"></div>
 <label for="email">Email</label><input id="email" type="email" autocomplete="email" required placeholder="nome@email.it">
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Almeno 8 caratteri">
-<div class="actions"><button class="primary" id="authSubmit" type="submit">Accedi</button></div>
+<div class="actions"><button class="primary" id="authSubmit" type="submit">Accedi</button><button class="secondary" id="forgotPassword" type="button">Password dimenticata?</button></div>
 </form><div class="message" id="authMessage" role="status" aria-live="polite"></div>
+<form id="recoveryForm" class="hidden">
+  <div class="rule"></div><h3>Imposta una nuova password</h3>
+  <label for="newPassword">Nuova password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Almeno 8 caratteri">
+  <label for="confirmPassword">Conferma password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Ripeti la password">
+  <div class="actions"><button class="primary" type="submit">Salva nuova password</button></div>
+  <div class="message" id="recoveryMessage" role="status" aria-live="polite"></div>
+</form>
 </section>
 
 <section class="panel hidden" id="appPanel">
@@ -88,6 +95,33 @@ function setMode(next){
 }
 el('loginTab').addEventListener('click',()=>setMode('login'));
 el('signupTab').addEventListener('click',()=>setMode('signup'));
+el('forgotPassword').addEventListener('click',async()=>{
+  const email=el('email').value.trim();
+  if(!email){say('authMessage','Inserisci prima il tuo indirizzo email.',true);el('email').focus();return;}
+  const button=el('forgotPassword');button.disabled=true;say('authMessage','Invio del link di recupero…');
+  try{
+    const redirectTo=window.location.origin+window.location.pathname+'?mode=recovery';
+    const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
+    if(error)throw error;
+    say('authMessage','Se l’indirizzo è registrato, riceverai un’email con il link per reimpostare la password.');
+  }catch(error){say('authMessage',error.message||'Invio del link non riuscito.',true);}
+  finally{button.disabled=false;}
+});
+el('recoveryForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const password=el('newPassword').value;
+  if(password!==el('confirmPassword').value){say('recoveryMessage','Le due password non coincidono.',true);return;}
+  const button=el('recoveryForm').querySelector('button[type=submit]');button.disabled=true;say('recoveryMessage','Aggiornamento password…');
+  try{
+    const {error}=await supabase.auth.updateUser({password});
+    if(error)throw error;
+    el('recoveryForm').classList.add('hidden');
+    say('authMessage','Password aggiornata. Ora puoi accedere con la nuova password.');
+    await supabase.auth.signOut();
+  }catch(error){say('recoveryMessage',error.message||'Aggiornamento non riuscito.',true);}
+  finally{button.disabled=false;}
+});
+
 el('authForm').addEventListener('submit',async event=>{
   event.preventDefault(); el('authSubmit').disabled=true; say('authMessage','Attendi…');
   const email=el('email').value.trim(); const password=el('password').value;
@@ -267,8 +301,15 @@ el('signOut').addEventListener('click',async()=>{
   stopTelemetryRealtime();visibleDeviceIds.clear();currentUser=null;el('appPanel').classList.add('hidden');el('authPanel').classList.remove('hidden');el('authForm').reset();setMode('login');
 });
 supabase.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'){
+    el('authPanel').classList.remove('hidden');el('appPanel').classList.add('hidden');
+    el('recoveryForm').classList.remove('hidden');say('authMessage','');
+  }
   if(event==='SIGNED_OUT'){stopTelemetryRealtime();visibleDeviceIds.clear();currentUser=null;el('appPanel').classList.add('hidden');el('authPanel').classList.remove('hidden');}
 });
+if(new URLSearchParams(window.location.search).get('mode')==='recovery'){
+  el('recoveryForm').classList.remove('hidden');
+}
 const {data:{session}}=await supabase.auth.getSession();
 if(session?.user){try{await showApp(session.user);}catch(error){say('authMessage',error.message||'Errore nel caricamento profilo.',true);}}
 </script>
