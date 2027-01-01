@@ -191,13 +191,16 @@ body{background:#0c0c0e}
 #card-fossibot .sub-val{grid-column:2/-1}
 #temps #card-fossibot{border:1px solid rgba(255,193,94,.55);box-shadow:0 0 20px rgba(255,161,55,.16),inset 0 1px 0 rgba(255,255,255,.1)}
 #card-fossibot .card-title{color:#ffc15e;font-weight:700}
+/* Stima tempo di carica / autonomia */
+#energy .battery .eta,#card-fossibot .eta{color:#fff;font-weight:700;font-size:11px}
+#card-fossibot .eta{font-size:12px}
 </style>
 </head>
 <body>
 <div id="dashboard">
 <aside class="glass" id="energy"><header><h1>Adria <span>1989</span></h1><div id="card-status"><div id="last-update">Connessione a VRM...</div></div></header>
-<div class="card battery" id="card-battery"><div class="card-title">Batteria 24V</div><div class="big-val green" id="batt-soc">-- %</div><div class="sub-val" id="batt-v">--.- V | --.- A</div><div class="sub-val" id="batt-w">Potenza: -- W</div></div>
-<div class="card battery" id="card-battery12"><div class="card-title">Batteria 12V</div><div class="big-val green" id="batt12-soc">-- %</div><div class="sub-val" id="batt12-v">--.- V | --.- A</div><div class="sub-val" id="batt12-w">Potenza: -- W</div></div>
+<div class="card battery" id="card-battery"><div class="card-title">Batteria 24V</div><div class="big-val green" id="batt-soc">-- %</div><div class="sub-val" id="batt-v">--.- V | --.- A</div><div class="sub-val" id="batt-w">Potenza: -- W</div><div class="sub-val eta" id="batt-time">Tempo: --</div></div>
+<div class="card battery" id="card-battery12"><div class="card-title">Batteria 12V</div><div class="big-val green" id="batt12-soc">-- %</div><div class="sub-val" id="batt12-v">--.- V | --.- A</div><div class="sub-val" id="batt12-w">Potenza: -- W</div><div class="sub-val eta" id="batt12-time">Tempo: --</div></div>
 <div class="card " id="card-solar"><div class="card-title">☀ Solare 505W</div><div class="big-val " id="solar-w">-- W</div><div class="sub-val" id="solar-state">In attesa dati...</div></div>
 <div class="card " id="card-solar2"><div class="card-title">☀ Solare 150W</div><div class="big-val " id="solar2-w">-- W</div><div class="sub-val" id="solar2-state">In attesa dati...</div></div>
 <div class="card " id="card-consumption24"><div class="card-title">Consumi 24V</div><div class="big-val " id="consumption24-w">-- W</div><div class="sub-val" id="consumption24-state">In attesa dati...</div></div>
@@ -239,7 +242,7 @@ body{background:#0c0c0e}
 <div class="card glass" id="card-cell-temp"><div class="card-title">Cellula</div><div class="big-val " id="cell-temp">--.- °C</div><div class="sub-val" id="cell-temp-state">In attesa del sensore</div></div>
 <div class="card glass" id="card-water-temp"><div class="card-title">Boiler</div><div class="big-val " id="water-temp">--.- °C</div><div class="sub-val" id="water-temp-state">In attesa del sensore</div></div>
 <div class="card glass" id="card-sensor" onclick="loadSensor(true)"><div class="card-title">Vano batterie</div><div class="big-val " id="sensor-temp">--.- °C</div><div class="sub-val" id="sensor-humidity">Umidità: -- %</div><div class="sub-val" id="sensor-state">Tocca per collegare il sensore</div></div>
-<div class="card glass" id="card-fossibot"><img class="fossibot-art" src="fossibot.png" alt="Power station Fossibot"><div class="fb"><div class="card-title">Fossibot</div><div class="big-val" id="fossibot-soc">-- %</div><div class="fb-bar"><i id="fossibot-bar"></i></div></div><div class="fb"><div class="card-title">Carica + solare</div><div class="big-val" id="fossibot-in">-- W</div></div><div class="fb"><div class="card-title">Scarica</div><div class="big-val" id="fossibot-out">-- W</div></div><div class="sub-val" id="fossibot-state">Dati non ancora collegati</div></div>
+<div class="card glass" id="card-fossibot"><img class="fossibot-art" src="fossibot.png" alt="Power station Fossibot"><div class="fb"><div class="card-title">Fossibot</div><div class="big-val" id="fossibot-soc">-- %</div><div class="fb-bar"><i id="fossibot-bar"></i></div></div><div class="fb"><div class="card-title">Carica + solare</div><div class="big-val" id="fossibot-in">-- W</div></div><div class="fb"><div class="card-title">Scarica</div><div class="big-val" id="fossibot-out">-- W</div></div><div class="sub-val eta" id="fossibot-time">Tempo: --</div><div class="sub-val" id="fossibot-state">Dati non ancora collegati</div></div>
 </div>
 <nav class="glass" id="plugs-bar">
 <div class="plug-card" onclick="togglePlug('boiler')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg></span><div class="plug-name">Boiler</div><div class="plug-state" id="state-boiler">Verifica...</div><button class="plug-toggle" id="btn-boiler" aria-label="Boiler" disabled onclick="togglePlug('boiler')">--</button></div>
@@ -250,6 +253,40 @@ body{background:#0c0c0e}
 <div class="plug-card" onclick="togglePlug('fridge')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M4 7.500l16 9M20 7.500L4 16.500M9 4l3 2 3-2M9 20l3-2 3 2"/></svg></span><div class="plug-name">Frigorifero</div><div class="plug-state" id="state-fridge">Verifica...</div><button class="plug-toggle" id="btn-fridge" aria-label="Frigorifero" disabled onclick="togglePlug('fridge')">--</button></div>
 </nav>
 </div>
+<script>
+// Stima tempo di carica o di autonomia.
+// netto > 0: carica (solare + caricatori - consumi); netto < 0: scarica.
+// capacita e netto nella stessa unita: Ah e A, oppure Wh e W.
+var RISERVA = 10; // percentuale sotto la quale la batteria è considerata scarica
+function durata(ore) {
+  if (ore > 99) return 'oltre 4 giorni';
+  var min = Math.round(ore * 60), h = Math.floor(min / 60), m = min % 60;
+  return '~' + (h ? h + ' h ' : '') + m + ' min';
+}
+// Media degli ultimi 5 minuti. Riparte se si passa da carica a scarica.
+var storico = {};
+function media(id, valore, minimo) {
+  var ora = Date.now(), verso = valore >= minimo ? 1 : (valore <= -minimo ? -1 : 0);
+  var s = storico[id];
+  if (!s || s.verso !== verso) s = storico[id] = {verso: verso, punti: []};
+  s.punti.push([ora, valore]);
+  while (ora - s.punti[0][0] > 300000) s.punti.shift();
+  var somma = 0;
+  for (var i = 0; i < s.punti.length; i++) somma += s.punti[i][1];
+  return somma / s.punti.length;
+}
+function showTime(id, soc, netto, capacita, minimo) {
+  var t;
+  if (netto === null || !isFinite(netto)) delete storico[id];
+  else netto = media(id, netto, minimo);
+  if (soc === null || netto === null || !isFinite(soc) || !isFinite(netto)) t = 'Tempo: --';
+  else if (soc >= 99.5 && netto > -minimo) t = 'Carica completa';
+  else if (netto >= minimo) t = 'Piena tra ' + durata((100 - soc) / 100 * capacita / netto);
+  else if (netto <= -minimo) t = soc <= RISERVA ? 'Batteria scarica' : 'Autonomia ' + durata((soc - RISERVA) / 100 * capacita / -netto);
+  else t = 'Né carica né scarica';
+  document.getElementById(id).textContent = t;
+}
+</script>
 <script>
 // Aggiorna gli anelli delle batterie quando cambia la percentuale
 ['batt-soc','batt12-soc'].forEach(function(id){
@@ -326,6 +363,8 @@ function fetchVRM() {
           var curr24 = findValue(recs, ['bc', 'I'], 100);
           updateBatteryCard(soc24, volt24, curr24, 'batt-soc', 'batt-v', 'batt-w');
 
+          showTime('batt-time', soc24, curr24, 200, 0.3);
+
           // Prelievo netto istantaneo dalla batteria della linea 24V.
           if (volt24 !== null && curr24 !== null) {
             var netPower24 = volt24 * curr24;
@@ -336,11 +375,13 @@ function fetchVRM() {
               curr24 > 0.1 ? 'Batteria in ricarica' : 'Nessun prelievo netto';
           }
 
-          // Batteria servizi 12V 95Ah (istanza 103)
+          // Batteria servizi 12V 100Ah litio (istanza 103)
           var soc12 = findValue(recs, ['bs', 'SOC'], 103);
           var volt12 = findValue(recs, ['bv', 'V'], 103);
           var curr12 = findValue(recs, ['bc', 'I'], 103);
           updateBatteryCard(soc12, volt12, curr12, 'batt12-soc', 'batt12-v', 'batt12-w');
+
+          showTime('batt12-time', soc12, curr12, 100, 0.3);
 
           // Prelievo netto istantaneo dalla batteria della linea 12V.
           if (volt12 !== null && curr12 !== null) {
@@ -597,10 +638,16 @@ function loadFossibot() {
           document.getElementById('fossibot-in').textContent = (input <= 3 ? 0 : Math.round(input)) + ' W';
         if (d.output_w !== undefined && d.output_w !== null && Number.isFinite(output))
           document.getElementById('fossibot-out').textContent = Math.round(output) + ' W';
+        var hasData = d.connected !== false && d.soc !== undefined && d.soc !== null && d.input_w !== undefined && d.input_w !== null && d.output_w !== undefined && d.output_w !== null;
+        // Fossibot F2400: 2048 Wh
+        var netW = (input <= 3 ? 0 : input) - output;
+        netW = netW > 0 ? netW * 0.9 : netW / 0.85; // perdite stimate in carica e in scarica
+        showTime('fossibot-time', hasData ? soc : null, hasData ? netW : null, 2048, 4);
         state.textContent = d.updated_at ? ('Aggiornato alle ' + new Date(d.updated_at * 1000).toLocaleTimeString('it-IT', {hour:'2-digit',minute:'2-digit'})) :
           (d.connected ? 'Collegata, attendo dati' : 'Fossibot non collegata');
       } catch(e) { state.textContent = 'Errore lettura Fossibot'; }
     } else {
+      showTime('fossibot-time', null, null, 2048, 4);
       state.textContent = xhr.status === 503 ? 'Bridge non configurato' : 'Fossibot non raggiungibile';
     }
   };
