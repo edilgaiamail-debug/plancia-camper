@@ -40,3 +40,25 @@ grant select, insert, update, delete on table public.user_preferences to authent
 
 -- Entitlements are readable by their owner only; writes stay server-side.
 grant select on table public.entitlements to authenticated;
+
+-- The telemetry identity sequence is not needed by client roles.
+revoke all privileges on sequence public.telemetry_id_seq from anon, authenticated;
+
+-- Prevent future public-schema objects from inheriting broad API privileges.
+alter default privileges for role postgres in schema public
+  revoke all on tables from anon, authenticated;
+alter default privileges for role postgres in schema public
+  revoke all on sequences from anon, authenticated;
+alter default privileges for role postgres in schema public
+  revoke execute on functions from public;
+
+-- Cover foreign keys used by owner-scoped lookups and deletes.
+create index if not exists campers_owner_id_idx
+  on public.campers (owner_id);
+create index if not exists layouts_camper_id_idx
+  on public.layouts (camper_id);
+create index if not exists layouts_owner_id_idx
+  on public.layouts (owner_id);
+create index if not exists user_preferences_active_layout_id_idx
+  on public.user_preferences (active_layout_id);
+
