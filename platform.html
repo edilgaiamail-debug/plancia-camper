@@ -171,8 +171,8 @@ supabase.auth.onAuthStateChange(async(event,session)=>{if(event==="PASSWORD_RECO
   var message=document.getElementById("auth-message");
   var submit=document.getElementById("auth-submit");
   if(!form||!message||!submit)return;
-  window.addEventListener("error",function(){message.textContent="Errore nell'avvio della pagina. Ricarica e riprova; se continua, comunicacelo.";});
-  window.addEventListener("unhandledrejection",function(){message.textContent="Connessione o inizializzazione non riuscita. Controlla la rete e ricarica la pagina.";});
+  window.addEventListener("error",function(event){var detail=event&&event.message?String(event.message):"errore di caricamento script";var source=event&&event.filename?String(event.filename).split("/").pop():"";message.textContent="Errore JavaScript: "+detail+(source?" · "+source:"");});
+  window.addEventListener("unhandledrejection",function(event){var reason=event&&event.reason;var detail=reason&&(reason.message||reason.toString)?String(reason.message||reason.toString()):"errore non specificato";message.textContent="Errore di inizializzazione: "+detail.slice(0,180);});
   submit.addEventListener("click",function(){
     if(!form.checkValidity()){
       message.textContent="Controlla i campi: inserisci un indirizzo email valido e una password di almeno 8 caratteri.";
