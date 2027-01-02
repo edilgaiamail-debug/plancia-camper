@@ -170,6 +170,19 @@ supabase.auth.onAuthStateChange(async(event,session)=>{if(event==="PASSWORD_RECO
   if(!form||!message||!submit)return;
   window.addEventListener("error",function(){message.textContent="Errore nell'avvio della pagina. Ricarica e riprova; se continua, comunicacelo.";});
   window.addEventListener("unhandledrejection",function(){message.textContent="Connessione o inizializzazione non riuscita. Controlla la rete e ricarica la pagina.";});
+  submit.addEventListener("click",function(){
+    if(!form.checkValidity()){
+      message.textContent="Controlla i campi: inserisci un indirizzo email valido e una password di almeno 8 caratteri.";
+      form.reportValidity();
+      return;
+    }
+    if(!window.__planciaAuthHandlerReady){
+      message.textContent="La pagina non ha avviato il modulo di accesso. Il problema è nel caricamento tecnico, non nei dati inseriti.";
+      submit.disabled=false;
+    } else {
+      message.textContent="Pulsante premuto: avvio della verifica…";
+    }
+  },true);
   form.addEventListener("submit",function(){
     window.setTimeout(function(){
       if(!window.__planciaAuthHandlerReady){
