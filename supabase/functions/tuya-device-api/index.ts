@@ -21,6 +21,34 @@ async function api(host:string,id:string,secret:string,token:string|undefined,pa
  if(!res.ok||data.success===false)throw new Error(data.msg||"Errore API Tuya "+res.status);
  return data;
 }
+function validateTuyaValue(spec:Record<string,unknown>,value:unknown):string|null{
+ const type=String(spec.type||"");
+ let values:Record<string,unknown>={};
+ if(typeof spec.values==="string"){try{const parsed=JSON.parse(spec.values);if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))values=parsed;}catch{return "Schema valori Tuya non leggibile: comando bloccato";}}
+ else if(spec.values&&typeof spec.values==="object"&&!Array.isArray(spec.values))values=spec.values as Record<string,unknown>;
+ if(type==="Boolean")return typeof value==="boolean"?null:"Il comando richiede un valore booleano";
+ if(type==="Enum"){
+  if(typeof value!=="string")return "Il comando richiede un valore testuale tra quelli consentiti";
+  const range=Array.isArray(values.range)?values.range.map(String):null;
+  if(!range)return "Valori Enum non verificabili: comando bloccato";
+  return range.includes(value)?null:"Valore Enum non consentito dal dispositivo";
+ }
+ if(type==="Integer"||type==="Value"){
+  if(typeof value!=="number"||!Number.isFinite(value))return "Il comando richiede un numero valido";
+  const min=values.min,max=values.max,step=values.step;
+  if(typeof min==="number"&&value<min)return "Valore inferiore al minimo consentito";
+  if(typeof max==="number"&&value>max)return "Valore superiore al massimo consentito";
+  if(typeof step==="number"&&step>0&&typeof min==="number"){
+   const n=(value-min)/step;
+   if(Math.abs(n-Math.round(n))>1e-8)return "Valore non compatibile con l'incremento consentito";
+  }
+  return null;
+ }
+ if(type==="String")return typeof value==="string"?null:"Il comando richiede un testo";
+ if(type==="Json")return value!==null&&typeof value==="object"?null:"Il comando richiede un oggetto JSON";
+ if(type==="Bitmap")return Number.isInteger(value)&&typeof value==="number"&&value>=0?"": "Il comando richiede un intero Bitmap non negativo";
+ return "Tipo di comando Tuya non riconosciuto: invio bloccato";
+}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return out({error:"Metodo non supportato"},405);
@@ -66,7 +94,8 @@ Deno.serve(async req=>{
    const allowed=funcs.result?.functions||[];
    const spec=allowed.find((f:any)=>f.code===code);
    if(!spec)return out({error:"Questo comando non è supportato dal dispositivo"},400);
-   if(spec.type==="Boolean"&&typeof input.value!=="boolean")return out({error:"Il comando richiede un valore booleano"},400);
+   const validationError=validateTuyaValue(spec as Record<string,unknown>,input.value);
+   if(validationError)return out({error:validationError},400);
    const r=await api(host,c.client_id,secret,token,"/v1.0/iot-03/devices/"+encodeURIComponent(id)+"/commands","POST",{commands:[{code,value:input.value}]});
    if(r.result!==true)return out({error:"Tuya non ha confermato il comando"},502);
    return out({sent:true,device_id:id,code});
