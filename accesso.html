@@ -2,50 +2,13 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090d16">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=/platform/app.html">
 <title>Plancia Camper · Accesso</title>
-<style>
-:root{color-scheme:dark;--bg:#090d16;--panel:#131b2a;--line:#273449;--muted:#9eabc0;--mint:#55e6b0;--gold:#ffc56b}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#20334a 0,transparent 55%),var(--bg);color:#f5f7fb;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
-.wrap{width:min(100%,440px)}.brand{text-align:center;margin:0 0 24px}.mark{width:58px;height:58px;border:1px solid #45617a;border-radius:18px;margin:0 auto 13px;display:grid;place-items:center;background:linear-gradient(145deg,#1d3448,#101a29);box-shadow:0 10px 35px #0007}.mark svg{width:35px;stroke:var(--mint);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.brand h1{font-size:27px;letter-spacing:-.8px;margin:0}.brand p{margin:7px 0 0;color:var(--muted);font-size:13px}
-.panel{background:linear-gradient(160deg,#172235ed,#101724f5);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 25px 70px #0007}.tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#0a111d;border:1px solid #243247;border-radius:13px;margin-bottom:22px}.tabs button{border:0;border-radius:10px;padding:11px;background:transparent;color:var(--muted);font-weight:650;font-size:14px}.tabs button.active{background:#26364b;color:white;box-shadow:0 2px 8px #0005}
-h2{font-size:21px;margin:0 0 6px;letter-spacing:-.4px}.intro{font-size:13px;color:var(--muted);margin:0 0 20px;line-height:1.5}.field{display:block;margin:14px 0}.field span{display:block;color:#c5cfdd;font-size:12px;font-weight:650;margin-bottom:7px}.field input{width:100%;height:47px;border:1px solid #34445a;border-radius:12px;background:#0b1320;color:white;padding:0 13px;font:inherit;outline:none}.field input:focus{border-color:var(--mint);box-shadow:0 0 0 3px #55e6b01c}.primary{width:100%;height:49px;border:0;border-radius:13px;background:linear-gradient(100deg,#58e7b0,#8de7bf);color:#092016;font-weight:800;font-size:15px;margin-top:8px}.hint{text-align:center;color:#8594aa;font-size:11px;line-height:1.5;margin:15px 3px 0}.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}.plan{border:1px solid #2a394d;border-radius:15px;padding:13px;background:#0c1421}.plan.pro{border-color:#9c7945;background:linear-gradient(145deg,#2c261c,#111a27)}.plan b{font-size:13px}.plan strong{display:block;font-size:21px;margin:8px 0 4px}.plan small{font-size:10px;color:var(--muted);line-height:1.45;display:block}.tag{display:inline-block;font-size:9px;letter-spacing:.7px;text-transform:uppercase;color:var(--gold);margin-top:7px}.foot{text-align:center;color:#65758b;font-size:10px;margin:18px 0 0}
-[hidden]{display:none!important}
-</style>
+<script>window.location.replace('/platform/app.html'+window.location.search+window.location.hash);</script>
 </head>
 <body>
-<main class="wrap">
-<header class="brand"><div class="mark"><svg viewBox="0 0 40 40"><path d="M5 25h30l-3-10H11L5 25Z"/><path d="M9 25v5m22-5v5M13 15l3-6h13l3 6M16 30h8"/><circle cx="12" cy="30" r="2"/><circle cx="29" cy="30" r="2"/></svg></div><h1>Plancia Camper</h1><p>Il controllo del tuo camper, in un'unica plancia.</p></header>
-<section class="panel">
-<div class="tabs" role="tablist"><button class="active" id="loginTab" type="button" role="tab" aria-selected="true">Accedi</button><button id="registerTab" type="button" role="tab" aria-selected="false">Crea account</button></div>
-<form id="loginForm">
-<h2>Bentornato</h2><p class="intro">Accedi al tuo spazio personale e ritrova i dati del tuo camper.</p>
-<label class="field"><span>Email</span><input type="email" placeholder="nome@email.it" autocomplete="email" required></label>
-<label class="field"><span>Password</span><input type="password" placeholder="La tua password" autocomplete="current-password" required></label>
-<button class="primary" type="submit">Accedi alla plancia</button>
-<p class="hint">Hai dimenticato la password? Il recupero sarà disponibile con l'attivazione dell'account.</p>
-</form>
-<form id="registerForm" hidden>
-<h2>Crea il tuo account</h2><p class="intro">Inizia gratuitamente. Potrai passare a PRO in qualsiasi momento.</p>
-<label class="field"><span>Nome</span><input type="text" placeholder="Il tuo nome" autocomplete="given-name" required></label>
-<label class="field"><span>Email</span><input type="email" placeholder="nome@email.it" autocomplete="email" required></label>
-<label class="field"><span>Password</span><input type="password" placeholder="Almeno 8 caratteri" minlength="8" autocomplete="new-password" required></label>
-<button class="primary" type="submit">Crea account FREE</button>
-<p class="hint">Creando un account accetti i termini del servizio e l'informativa privacy, da pubblicare prima del lancio.</p>
-</form>
-</section>
-<section class="plans" aria-label="Piani disponibili">
-<div class="plan"><b>FREE</b><strong>0 €</strong><small>Monitoraggio batterie tramite Victron SmartShunt.</small><span class="tag">Per iniziare</span></div>
-<div class="plan pro"><b>PRO</b><strong>2,99 €<small>/ mese</small></strong><small>Funzioni complete, dispositivi, controlli, sensori e layout.</small><span class="tag">Mensile · Annuale</span></div>
-</section>
-<p class="foot">Anteprima grafica · Accesso e pagamenti non ancora collegati</p>
-</main>
-<script>
-const loginTab=document.getElementById('loginTab'),registerTab=document.getElementById('registerTab'),loginForm=document.getElementById('loginForm'),registerForm=document.getElementById('registerForm');
-function show(which){const isLogin=which==='login';loginForm.hidden=!isLogin;registerForm.hidden=isLogin;loginTab.classList.toggle('active',isLogin);registerTab.classList.toggle('active',!isLogin);loginTab.setAttribute('aria-selected',String(isLogin));registerTab.setAttribute('aria-selected',String(!isLogin))}
-loginTab.addEventListener('click',()=>show('login'));registerTab.addEventListener('click',()=>show('register'));
-[loginForm,registerForm].forEach(form=>form.addEventListener('submit',event=>{event.preventDefault();alert('Questa è un’anteprima grafica. Registrazione e accesso saranno attivati con Supabase.')})); 
-</script>
+<p>Stai aprendo l'area personale di Plancia Camper…</p>
+<p><a href="/platform/app.html">Continua all'accesso</a></p>
 </body>
 </html>
