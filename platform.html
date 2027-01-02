@@ -161,4 +161,23 @@ async function loadDevices(){if(!selectedCamper)return;const camperId=selectedCa
 const {data:{session}}=await supabase.auth.getSession();if(session?.user)await showApp(session.user);
 supabase.auth.onAuthStateChange(async(event,session)=>{if(event==="PASSWORD_RECOVERY"){recoveryMode=true;$("app-view").classList.add("hidden");$("auth-view").classList.remove("hidden");$("login-tab").classList.add("hidden");$("signup-tab").classList.add("hidden");$("name-field").classList.add("hidden");$("forgot-password").classList.add("hidden");$("password").value="";$("password").autocomplete="new-password";$("auth-submit").textContent="Salva nuova password";msg("auth-message","Scegli una nuova password di almeno 8 caratteri.");return;}if(session?.user&&!currentUser&&!recoveryMode)showApp(session.user);});
 </script>
+<script>
+(function(){
+  var form=document.getElementById("auth-form");
+  var message=document.getElementById("auth-message");
+  var submit=document.getElementById("auth-submit");
+  if(!form||!message||!submit)return;
+  window.addEventListener("error",function(){message.textContent="Errore nell'avvio della pagina. Ricarica e riprova; se continua, comunicacelo.";});
+  window.addEventListener("unhandledrejection",function(){message.textContent="Connessione o inizializzazione non riuscita. Controlla la rete e ricarica la pagina.";});
+  form.addEventListener("submit",function(){
+    window.setTimeout(function(){
+      if(!window.__planciaAuthHandlerReady){
+        message.textContent="Il modulo di registrazione non si è avviato correttamente. Ricarica la pagina; se il problema continua, proveremo una correzione.";
+        submit.disabled=false;
+      }
+    },0);
+  },true);
+})();
+</script>
+
 </body></html>
