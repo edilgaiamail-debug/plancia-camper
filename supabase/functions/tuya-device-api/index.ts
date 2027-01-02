@@ -46,7 +46,7 @@ function validateTuyaValue(spec:Record<string,unknown>,value:unknown):string|nul
  }
  if(type==="String")return typeof value==="string"?null:"Il comando richiede un testo";
  if(type==="Json")return value!==null&&typeof value==="object"?null:"Il comando richiede un oggetto JSON";
- if(type==="Bitmap")return Number.isInteger(value)&&typeof value==="number"&&value>=0?"": "Il comando richiede un intero Bitmap non negativo";
+ if(type==="Bitmap")return Number.isInteger(value)&&typeof value==="number"&&value>=0?null:"Il comando richiede un intero Bitmap non negativo";
  return "Tipo di comando Tuya non riconosciuto: invio bloccato";
 }
 Deno.serve(async req=>{
@@ -76,9 +76,13 @@ Deno.serve(async req=>{
   const token=tr.result?.access_token;if(!token)throw new Error("Token Tuya non ricevuto");
   const id=String(input.device_id||"");
   if(!id)return out({error:"ID dispositivo mancante"},400);
-  const {data:dev}=await admin.from("devices").select("id,camper_id,external_device_id").eq("provider","tuya").eq("external_device_id",id);
-  const {data:campers}=await admin.from("campers").select("id").eq("owner_id",u.user.id);
-  if(!dev?.some((d:any)=>campers?.some((cam:any)=>cam.id===d.camper_id)))return out({error:"Dispositivo non associato a un tuo camper"},403);
+  const {data:campers,error:campersError}=await admin.from("campers").select("id").eq("owner_id",u.user.id);
+  if(campersError)return out({error:"Impossibile verificare i camper dell'account"},500);
+  const camperIds=(campers||[]).map((cam:any)=>cam.id);
+  if(!camperIds.length)return out({error:"Dispositivo non associato a un tuo camper"},403);
+  const {data:dev,error:deviceError}=await admin.from("devices").select("id,camper_id,external_device_id").eq("provider","tuya").eq("external_device_id",id).in("camper_id",camperIds);
+  if(deviceError)return out({error:"Impossibile verificare la proprietà del dispositivo"},500);
+  if(!dev?.length)return out({error:"Dispositivo non associato a un tuo camper"},403);
   if(input.action==="status"){
    const r=await api(host,c.client_id,secret,token,"/v1.0/iot-03/devices/"+encodeURIComponent(id)+"/status");
    return out({device_id:id,status:r.result||[]});
