@@ -93,6 +93,9 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(url, serviceKey);
     const input = await req.json().catch(() => ({}));
     const action = input.action || "connect";
+    if (!["status", "disconnect", "connect", "refresh_devices"].includes(action)) {
+      return json({ error: "Azione non riconosciuta." }, 400);
+    }
     if (action !== "status" && action !== "disconnect") {
       const { data: entitlement, error: entitlementError } = await admin.from("entitlements").select("plan,status,current_period_end").eq("user_id", userData.user.id).maybeSingle();
       const activePro = !!entitlement && entitlement.plan === "pro" && ["active", "trialing"].includes(entitlement.status) && (!entitlement.current_period_end || new Date(entitlement.current_period_end).getTime() > Date.now());
@@ -100,9 +103,10 @@ Deno.serve(async (req: Request) => {
       if (!activePro) return json({ error: "Il collegamento Tuya / Smart Life richiede un piano PRO attivo." }, 403);
     }
     if (action === "status") {
-      const { data } = await admin.from("tuya_connections")
+      const { data, error } = await admin.from("tuya_connections")
         .select("client_id,uid,region,status,last_verified_at,last_error_code")
         .eq("user_id", userData.user.id).maybeSingle();
+      if (error) return json({ error: "Impossibile leggere il collegamento Tuya." }, 500);
       return json({ connected: !!data && data.status === "connected", connection: data || null });
     }
     if (action === "disconnect") {
@@ -135,10 +139,11 @@ Deno.serve(async (req: Request) => {
       }, { onConflict: "user_id" });
       if (error) throw error;
     } else if (action === "refresh_devices") {
-      await admin.from("tuya_connections").update({
+      const { error } = await admin.from("tuya_connections").update({
         status: "connected", last_verified_at: new Date().toISOString(), last_error_code: null,
         updated_at: new Date().toISOString(),
       }).eq("user_id", userData.user.id);
+      if (error) return json({ error: "Dispositivi aggiornati, ma non è stato possibile aggiornare lo stato del collegamento." }, 500);
     } else {
       return json({ error: "Azione non riconosciuta." }, 400);
     }
