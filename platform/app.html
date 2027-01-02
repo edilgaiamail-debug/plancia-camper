@@ -82,7 +82,23 @@
 <footer class="footer">PLANCIA CAMPER · Versione iniziale in sviluppo. Nessun dispositivo è ancora collegato e nessun dato dimostrativo viene mostrato come reale.</footer>
 </main>
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+let createClient;
+try {
+  ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2'));
+} catch (primaryImportError) {
+  try {
+    ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
+  } catch (fallbackImportError) {
+    const status = document.getElementById('connectionStatus');
+    if (status) {
+      status.textContent = 'Errore caricamento accesso. Ricarica la pagina.';
+      status.style.color = '#ff8c8c';
+    }
+    const submit = document.getElementById('authSubmit');
+    if (submit) submit.disabled = true;
+    throw new Error('Libreria di accesso non caricata: ' + (fallbackImportError?.message || primaryImportError?.message || 'errore sconosciuto'));
+  }
+}
 const SUPABASE_URL = 'https://nqonowrqrcetfipxxtux.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_CJJcES7JpozuQz7buwEJ9w_M6FZi4AS';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
